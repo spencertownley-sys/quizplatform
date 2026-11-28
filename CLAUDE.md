@@ -21,6 +21,8 @@ Quiz platform: free result on every quiz, paid reports ($0.99 Snapshot, $2.99 De
 - `db()` and `stripe()` connect lazily so `next build` works without secrets. The quiz registry falls back to code definitions when the database is unreachable.
 - Quiz files are registered in a generated `src/content/quizzes/_registry.ts` (`npm run content:registry`).
 - Payment fulfilment lives in `src/lib/fulfill.ts` and is shared by the Stripe webhook and dev fake payments; keep handlers idempotent.
+- Stripe IDs (prices, portal configuration, webhook secret) come from env vars first, then the `settings` table that "Connect Stripe" (`/admin/launch`, `src/lib/stripe-setup.ts`) fills per test/live mode. Read them with `stripeSetting()`.
+- Launch steps for the owner: `docs/LAUNCH.md`; live status: `/admin/launch` (`src/lib/launch.ts`).
 
 ## Checks before committing
 `npm test && npm run lint && npm run build`. For flow changes, also run `npm run e2e` against `npm run dev` with `DEV_FAKE_PAYMENTS=1 ALLOW_DRAFT_SALES=true DEV_ADMIN=1` (truncate the dev database first).

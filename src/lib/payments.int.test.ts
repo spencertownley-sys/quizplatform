@@ -19,6 +19,8 @@ describe.skipIf(!url)("payments and entitlements (Postgres)", async () => {
   const { db, t } = await import("@/db");
   const { accessLevel, claimForUser } = await import("./access");
   const { markPaid, refundPurchase } = await import("./fulfill");
+  const { dbSettings } = await import("./settings");
+  const { settingKey, stripeSetting } = await import("./stripe-setup");
 
   const tok = () => randomBytes(12).toString("base64url");
   async function guest() {
@@ -44,7 +46,7 @@ describe.skipIf(!url)("payments and entitlements (Postgres)", async () => {
     await migrate(db(), { migrationsFolder: "drizzle" });
   });
   beforeEach(async () => {
-    await db().execute(sql`truncate reviews, purchases, comparisons, attempts, guest_sessions, subscriptions, emails, funnel_daily, rate_limits restart identity cascade`);
+    await db().execute(sql`truncate reviews, purchases, comparisons, attempts, guest_sessions, subscriptions, emails, funnel_daily, rate_limits, settings restart identity cascade`);
   });
 
   it("marks a checkout paid once and sends exactly one receipt", async () => {
@@ -104,6 +106,25 @@ describe.skipIf(!url)("payments and entitlements (Postgres)", async () => {
     const old = { ...p, status: "paid" as const, paidAt: new Date(Date.now() - 31 * 86_400_000) };
     expect(await refundPurchase(old)).toMatchObject({ ok: false });
     expect(await refundPurchase({ ...p, product: "all_access", status: "paid" })).toMatchObject({ ok: false });
+  });
+
+  it("reads Stripe settings stored by Connect Stripe for the current key's mode; env vars win", async () => {
+    await dbSettings.set({ [settingKey("test", "webhook_secret")]: "whsec_test", [settingKey("live", "webhook_secret")]: "whsec_live" });
+    await dbSettings.set({ [settingKey("test", "webhook_secret")]: "whsec_test2" }); // upsert
+    try {
+      process.env.STRIPE_SECRET_KEY = "sk_test_x";
+      expect(await stripeSetting("STRIPE_WEBHOOK_SECRET", "webhook_secret")).toBe("whsec_test2");
+      process.env.STRIPE_SECRET_KEY = "sk_live_x";
+      expect(await stripeSetting("STRIPE_WEBHOOK_SECRET", "webhook_secret")).toBe("whsec_live");
+      process.env.STRIPE_WEBHOOK_SECRET = "whsec_env";
+      expect(await stripeSetting("STRIPE_WEBHOOK_SECRET", "webhook_secret")).toBe("whsec_env");
+      delete process.env.STRIPE_SECRET_KEY;
+      delete process.env.STRIPE_WEBHOOK_SECRET;
+      expect(await stripeSetting("STRIPE_WEBHOOK_SECRET", "webhook_secret")).toBeUndefined();
+    } finally {
+      delete process.env.STRIPE_SECRET_KEY;
+      delete process.env.STRIPE_WEBHOOK_SECRET;
+    }
   });
 
   it("claims guest attempts and purchases by browser and by verified email", async () => {

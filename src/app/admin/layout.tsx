@@ -16,6 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link href="/admin" className="font-semibold">
           Metrics
         </Link>
+        <Link href="/admin/launch">Launch</Link>
         <Link href="/admin/quizzes">Quizzes</Link>
         <Link href="/admin/purchases">Purchases</Link>
         <Link href="/admin/reviews">Reviews</Link>

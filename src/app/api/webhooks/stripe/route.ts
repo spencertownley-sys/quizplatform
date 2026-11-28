@@ -1,23 +1,29 @@
 import { and, eq } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db, t } from "@/db";
-import { requireEnv } from "@/lib/env";
 import { markPaid, markRefunded, upsertSubscription } from "@/lib/fulfill";
 import { idOf, stripe } from "@/lib/stripe";
+import { stripeSetting } from "@/lib/stripe-setup";
 
 /**
  * Stripe webhooks. Handlers are idempotent: Stripe retries, and events can
- * arrive out of order. Subscribe the endpoint to: checkout.session.completed,
- * checkout.session.async_payment_succeeded, checkout.session.expired,
- * customer.subscription.created/updated/deleted, charge.refunded, charge.dispute.created.
+ * arrive out of order. The endpoint subscribes to WEBHOOK_EVENTS (src/lib/stripe-config.ts);
+ * "Connect Stripe" in /admin/launch creates it.
  */
 export async function POST(req: Request) {
   const signature = req.headers.get("stripe-signature");
   if (!signature) return new Response("Missing signature", { status: 400 });
 
+  // STRIPE_WEBHOOK_SECRET, or the endpoint "Connect Stripe" created (/admin/launch).
+  const secret = await stripeSetting("STRIPE_WEBHOOK_SECRET", "webhook_secret");
+  if (!secret) {
+    console.error("Stripe webhook received but no signing secret is configured. Connect Stripe in /admin/launch.");
+    return new Response("Webhook not configured", { status: 500 });
+  }
+
   let event: Stripe.Event;
   try {
-    event = stripe().webhooks.constructEvent(await req.text(), signature, requireEnv("STRIPE_WEBHOOK_SECRET"));
+    event = stripe().webhooks.constructEvent(await req.text(), signature, secret);
   } catch (err) {
     console.error("Stripe webhook signature check failed", err);
     return new Response("Invalid signature", { status: 400 });
