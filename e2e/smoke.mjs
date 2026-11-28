@@ -11,9 +11,8 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
-const executablePath = process.env.CHROMIUM_PATH ?? (await import("node:fs")).existsSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome")
-  ? "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"
-  : undefined;
+const { existsSync } = await import("node:fs");
+const executablePath = process.env.CHROMIUM_PATH ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 const browser = await chromium.launch({ executablePath });
 const results = [];
 let failed = 0;
@@ -264,6 +263,14 @@ await step("admin metrics and quiz list load", async () => {
   await shot(page, "09-admin");
   await page.goto(`${BASE}/admin/quizzes`);
   await page.getByRole("heading", { name: "Quizzes" }).waitFor();
+});
+
+await step("admin launch checklist shows what's left", async () => {
+  await page.goto(`${BASE}/admin/launch`);
+  await page.getByRole("heading", { name: "Launch checklist" }).waitFor();
+  await page.getByText(/required steps? left before taking real payments/).waitFor();
+  await page.getByText("Stripe key").waitFor();
+  await shot(page, "10-launch");
 });
 
 await step("no uncaught page errors", async () => {

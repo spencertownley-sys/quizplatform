@@ -226,6 +226,16 @@ export const rateLimits = pgTable("rate_limits", {
   count: integer("count").notNull(),
 });
 
+/**
+ * Settings the app creates for itself (Stripe webhook secret, portal configuration, price IDs),
+ * keyed by Stripe mode so test and live never mix. Environment variables win over these.
+ */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export type Attempt = typeof attempts.$inferSelect;
 export type Purchase = typeof purchases.$inferSelect;
 export type Comparison = typeof comparisons.$inferSelect;

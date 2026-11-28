@@ -14,8 +14,9 @@ import { variantLabel, variantsFor } from "@/lib/experiments";
 import { markPaid, upsertSubscription } from "@/lib/fulfill";
 import { PRODUCTS, type ProductKey, SNAPSHOT_TEST, atLeast, sellableBundles } from "@/lib/products";
 import { getQuiz, listQuizzes, onSale, reportMinAge } from "@/lib/quizzes";
-import { requireEnv } from "@/lib/env";
 import { stripe } from "@/lib/stripe";
+import { DIGITAL_TAX_CODE } from "@/lib/stripe-config";
+import { priceSetting, stripeSetting } from "@/lib/stripe-setup";
 import { ensureGuest } from "@/lib/viewer";
 
 const Body = z.object({
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
     }
     if (product === "snapshot" && variants.snapshot_price === "199") {
       cents = SNAPSHOT_TEST.cents;
-      priceId = process.env[SNAPSHOT_TEST.priceEnv];
+      priceId = await stripeSetting(SNAPSHOT_TEST.priceEnv, priceSetting(SNAPSHOT_TEST.priceEnv));
     }
   } else if (product === "comparison") {
     if (!body.comparisonId) return fail("comparisonId is required");
@@ -192,14 +193,20 @@ export async function POST(req: Request) {
   }
 
   const recurring = def.recurring;
-  // Configured Price IDs are preferred; one-time products fall back to an inline price
-  // (digital-goods tax code) so a missing Price ID never blocks a sale.
-  const configured = priceId ?? (cents === def.cents ? process.env[def.priceEnv] : undefined);
+  // Price IDs (env, or stored by "Connect Stripe" in /admin/launch) are preferred; without one,
+  // an inline price (digital-goods tax code) is used so a missing Price ID never blocks a sale.
+  const configured = priceId ?? (cents === def.cents ? await stripeSetting(def.priceEnv, priceSetting(def.priceEnv)) : undefined);
   const lineItem: Stripe.Checkout.SessionCreateParams.LineItem = configured
     ? { price: configured, quantity: 1 }
-    : recurring
-      ? { price: requireEnv(def.priceEnv), quantity: 1 }
-      : { price_data: { currency: "usd", unit_amount: cents, product_data: { name: lineName, tax_code: "txcd_10000000" } }, quantity: 1 };
+    : {
+        price_data: {
+          currency: "usd",
+          unit_amount: cents,
+          ...(recurring ? { recurring: { interval: "month" as const } } : {}),
+          product_data: { name: lineName, tax_code: DIGITAL_TAX_CODE },
+        },
+        quantity: 1,
+      };
 
   const params: Stripe.Checkout.SessionCreateParams = {
     line_items: [lineItem],

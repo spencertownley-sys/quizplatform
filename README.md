@@ -52,10 +52,12 @@ None of these work in production.
 
 ## Going live
 
+**Start with [docs/LAUNCH.md](docs/LAUNCH.md)**: the step-by-step plan from preview to taking real payments, with who does what. `/admin/launch` checks the setup live and shows what's left.
+
 1. **Database:** a Postgres database (Supabase or Neon), pooled URL in `DATABASE_URL`, then `npm run db:migrate`.
 2. **Secret:** `APP_SECRET` (32+ random characters) signs the links in emails.
 3. **Clerk:** create an app and set both keys. Add a webhook at `https://<domain>/api/webhooks/clerk` for `user.created` and `user.updated` → `CLERK_WEBHOOK_SIGNING_SECRET`. (The dashboard also claims purchases on load, so the webhook is a backstop.)
-4. **Stripe:** `STRIPE_SECRET_KEY=sk_... APP_URL=https://<domain> npm run stripe:setup` creates every price, a Customer Portal configuration with cancellation, and the webhook; paste the printed lines into your env. Turn on Stripe Tax and set `STRIPE_AUTOMATIC_TAX=true`. Enable Apple Pay, Google Pay, Link, Cash App Pay and PayPal (where available) under Payment methods; Checkout shows whatever is enabled.
+4. **Stripe:** set `STRIPE_SECRET_KEY`, deploy, sign in as an admin and click **Connect Stripe** on `/admin/launch`. It creates (or reuses) every price, a Customer Portal configuration with cancellation, and the webhook, and stores them per test/live mode; click it again after switching to live keys or changing domain. (`npm run stripe:setup` does the same from the command line and prints env lines instead; env vars override stored settings.) Turn on Stripe Tax and set `STRIPE_AUTOMATIC_TAX=true` if you need to collect tax. Enable Apple Pay, Google Pay, Link, Cash App Pay and PayPal (where available) under Payment methods; Checkout shows whatever is enabled.
 5. **Email:** a Resend account with a verified domain → `RESEND_API_KEY`, `EMAIL_FROM`.
 6. **Hosting (Vercel):** import the repo, add the env vars and set `NEXT_PUBLIC_APP_URL`. `vercel.json` runs the win-back cron daily; set `CRON_SECRET` (and `WINBACK_PROMO_CODE` for the second email).
    **Or Railway:** add a Postgres service and connect the repo; `railway.json` runs `npm run db:deploy` (migrations) before `npm start`. Set `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `APP_SECRET` and `NEXT_PUBLIC_APP_URL` before the first build (`NEXT_PUBLIC_*` values are baked in at build time). Railway has no `vercel.json` cron: add a cron service that calls `/api/cron/winback` with `Authorization: Bearer $CRON_SECRET`.
@@ -83,7 +85,7 @@ None of these work in production.
 | `npm run check:content` | Type-check quiz content only |
 | `npm run db:generate` / `db:migrate` | Create / apply migrations |
 | `npm run db:deploy` | Apply migrations without dev dependencies (used on deploy) |
-| `npm run stripe:setup` | Create Stripe prices, portal configuration and webhook |
+| `npm run stripe:setup` | Command-line version of **Connect Stripe** (`/admin/launch`): prices, portal configuration, webhook |
 
 ## Adding a quiz
 

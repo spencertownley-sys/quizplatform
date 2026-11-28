@@ -4,6 +4,7 @@ import { db, t } from "@/db";
 import { ACTIVE_SUB } from "./access";
 import { appUrl, fakePayments } from "./env";
 import { stripe } from "./stripe";
+import { stripeSetting } from "./stripe-setup";
 
 /** URL of a Stripe Customer Portal session for this user (or the dev stand-in without Stripe). */
 export async function portalSession(userId: string, intent: "manage" | "cancel"): Promise<string> {
@@ -30,10 +31,11 @@ export async function portalSession(userId: string, intent: "manage" | "cancel")
 
   const returnUrl = `${appUrl()}/dashboard`;
   const canCancel = intent === "cancel" && sub && ACTIVE_SUB.includes(sub.status) && !sub.cancelAtPeriodEnd;
+  const configuration = await stripeSetting("STRIPE_PORTAL_CONFIGURATION", "portal_configuration");
   const session = await stripe().billingPortal.sessions.create({
     customer,
     return_url: returnUrl,
-    ...(process.env.STRIPE_PORTAL_CONFIGURATION ? { configuration: process.env.STRIPE_PORTAL_CONFIGURATION } : {}),
+    ...(configuration ? { configuration } : {}),
     ...(canCancel
       ? {
           flow_data: {

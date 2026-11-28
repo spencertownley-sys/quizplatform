@@ -10,7 +10,7 @@ import type { QuizDefinition } from "./engine/types";
 export const EXPERIMENTS = {
   /** Free headline result vs. full paywall. */
   paywall: ["free_headline", "full"],
-  /** $0.99 vs. $1.99 Snapshot. Needs STRIPE_PRICE_SNAPSHOT_TEST. */
+  /** $0.99 vs. $1.99 Snapshot. Needs Stripe (or fake payments locally). */
   snapshot_price: ["99", "199"],
   /** Preview: first paragraph unblurred vs. first full section. */
   preview_depth: ["paragraph", "section"],
@@ -41,7 +41,7 @@ export function variantsFor(guestId: string | null, quiz?: QuizDefinition): Vari
       if (quiz?.paywall === "ab") v.paywall = variantFor("paywall", guestId);
       continue;
     }
-    if (key === "snapshot_price" && !process.env.STRIPE_PRICE_SNAPSHOT_TEST && !process.env.DEV_FAKE_PAYMENTS) continue;
+    if (key === "snapshot_price" && !process.env.STRIPE_SECRET_KEY && !process.env.DEV_FAKE_PAYMENTS) continue;
     if (on.has(key)) v[key] = variantFor(key, guestId);
   }
   return v;
