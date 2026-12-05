@@ -14,7 +14,7 @@ export default function FindReports() {
     <Container>
       <h1 className="font-serif text-4xl">Find my results</h1>
       <p className="mt-2 text-ink-soft">
-        Enter the email you used when you finished a quiz or at checkout. We&apos;ll send a link to each result saved with it. Links never expire.
+        Enter the email you gave us after a quiz. We&apos;ll send a link to each result saved with it. Links never expire.
       </p>
       <div className="mt-6">
         <FindReportsForm />

@@ -19,7 +19,8 @@
     "stripe:setup": "node --experimental-strip-types scripts/setup-stripe.ts",
     "content:registry": "node scripts/gen-registry.mjs",
     "check:content": "tsc --noEmit -p tsconfig.content.json",
-    "e2e": "node e2e/smoke.mjs"
+    "e2e": "node e2e/smoke.mjs",
+    "test:http": "node scripts/test-http.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.12",

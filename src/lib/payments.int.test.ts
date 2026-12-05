@@ -4,7 +4,15 @@
  *   TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/quizplatform_test npm test
  */
 import { randomBytes, randomUUID } from "node:crypto";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Route handlers read the visitor from cookies; here the visitor is set per test.
+const visitor = vi.hoisted(() => ({ userId: null as string | null, guestId: null as string | null }));
+vi.mock("@/lib/viewer", () => ({
+  getViewer: async () => ({ ...visitor }),
+  ensureGuest: async () => ({ ...visitor }),
+  GUEST_COOKIE: "qp_guest",
+}));
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -135,5 +143,75 @@ describe.skipIf(!url)("payments and entitlements (Postgres)", async () => {
     const rows = await db().select().from(t.attempts);
     expect(rows.find((r) => r.id === fromBrowser.id)?.userId).toBe("user_9");
     expect(rows.find((r) => r.id === elsewhere.id)?.userId).toBe("user_9");
+  });
+
+  describe("result APIs before and after verified payment", () => {
+    const slug = "big-five-personality-test";
+    async function scored(guestId: string) {
+      const { codeQuizzes } = await import("@/content/quizzes/_registry");
+      const { scoreQuiz } = await import("@/lib/engine/score");
+      const quiz = codeQuizzes.find((q) => q.slug === slug)!;
+      const answers = Object.fromEntries(quiz.questions.map((q, i) => [q.id, q.kind === "likert" || q.kind === "attention" ? ((i % 5) + 1) : null]));
+      const result = scoreQuiz(quiz, answers);
+      const [a] = await db()
+        .insert(t.attempts)
+        .values({ quizSlug: slug, guestSessionId: guestId, accessToken: tok(), shareCode: tok(), answers, outcomeKey: result.outcomeKey, scores: result })
+        .returning();
+      return { a, quiz, outcome: quiz.outcomes.find((o) => o.key === result.outcomeKey)! };
+    }
+    const get = async (path: string) => {
+      const ctx = (id: string) => ({ params: Promise.resolve({ id, attemptId: id, code: id }) });
+      const url = new URL(path, "http://test.local");
+      const [, , kind, id] = url.pathname.split("/");
+      if (kind === "attempts") return (await import("@/app/api/attempts/[id]/route")).GET(new Request(url), ctx(id));
+      if (kind === "report") return (await import("@/app/api/report/[attemptId]/pdf/route")).GET(new Request(url), ctx(id));
+      return (await import("@/app/api/og/[code]/route")).GET(new Request(url), ctx(id));
+    };
+
+    it("402 for the owner and for the link holder until the webhook marks it paid, with no result in the body", async () => {
+      const g = await guest();
+      const { a, quiz, outcome } = await scored(g);
+      process.env.ALLOW_DRAFT_SALES = "true";
+
+      visitor.guestId = g;
+      for (const path of [`/api/attempts/${a.id}`, `/api/attempts/${a.id}?k=${a.accessToken}`]) {
+        const res = await get(path);
+        expect(res.status).toBe(402);
+        const body = await res.text();
+        for (const o of quiz.outcomes) expect(body).not.toContain(o.name);
+        expect(body).not.toMatch(/"dims"|"scores"|"outcome"|"deep"/);
+      }
+      expect((await get(`/api/report/${a.id}/pdf?k=${a.accessToken}`)).status).toBe(402);
+      expect((await get(`/api/og/${a.shareCode}`)).status).toBe(404);
+
+      // Someone else without the link: not found at all.
+      visitor.guestId = await guest();
+      expect((await get(`/api/attempts/${a.id}`)).status).toBe(404);
+
+      // A pending (unverified) checkout changes nothing.
+      const session = await purchase({ product: "snapshot", attemptId: a.id, guestSessionId: g, quizSlug: slug });
+      visitor.guestId = g;
+      expect((await get(`/api/attempts/${a.id}`)).status).toBe(402);
+
+      // Verified payment (the Stripe webhook calls markPaid): the result is returned.
+      await markPaid({ stripeSessionId: session, paymentIntentId: "pi_r", amountCents: 99, currency: "usd" });
+      const res = await get(`/api/attempts/${a.id}`);
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { result: { outcome: { name: string }; level: string } };
+      expect(body.result.outcome.name).toBe(outcome.name);
+      expect(body.result.level).toBe("snapshot");
+      expect((await get(`/api/og/${a.shareCode}`)).status).toBe(200);
+    });
+
+    it("a refund locks the result again", async () => {
+      const g = await guest();
+      const { a } = await scored(g);
+      visitor.guestId = g;
+      const session = await purchase({ product: "deep", attemptId: a.id, guestSessionId: g, quizSlug: slug });
+      const paid = await markPaid({ stripeSessionId: session, paymentIntentId: "pi_x", amountCents: 299, currency: "usd" });
+      expect((await get(`/api/attempts/${a.id}`)).status).toBe(200);
+      await db().update(t.purchases).set({ status: "refunded" }).where(eq(t.purchases.id, paid!.id));
+      expect((await get(`/api/attempts/${a.id}`)).status).toBe(402);
+    });
   });
 });
