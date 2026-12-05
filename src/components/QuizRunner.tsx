@@ -10,7 +10,7 @@ import { ReactionTest } from "./ReactionTest";
 
 type AnswerValue = number | string | string[] | null;
 type Answers = Record<string, AnswerValue>;
-type Stage = "intro" | "age" | "blocked" | "too_young" | "quiz" | "reveal" | "email" | "submitting";
+type Stage = "intro" | "age" | "blocked" | "too_young" | "quiz" | "email" | "submitting";
 
 const AGE_COOKIE = "qp_age";
 const readAgeCookie = () => document.cookie.split("; ").find((c) => c.startsWith(`${AGE_COOKIE}=`))?.split("=")[1];
@@ -38,8 +38,6 @@ export function QuizRunner({ quiz, minAge, compareToken }: { quiz: ClientQuiz; m
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [leaning, setLeaning] = useState<{ name: string; emoji: string | null } | null>(null);
-  const [revealed, setRevealed] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const submitting = useRef(false);
@@ -54,7 +52,6 @@ export function QuizRunner({ quiz, minAge, compareToken }: { quiz: ClientQuiz; m
         setAnswers(saved);
         const firstOpen = quiz.questions.findIndex((q) => saved[q.id] === undefined);
         setIndex(firstOpen === -1 ? total - 1 : firstOpen);
-        setRevealed(firstOpen > total / 2);
         if (start) setStartedAt(start);
         setStage("quiz");
       }
@@ -146,33 +143,14 @@ export function QuizRunner({ quiz, minAge, compareToken }: { quiz: ClientQuiz; m
   const q = quiz.questions[index];
   const answeredCount = useMemo(() => quiz.questions.filter((x) => answers[x.id] !== undefined).length, [answers, quiz.questions]);
 
-  const advancing = useRef(false);
-  async function answer(value: AnswerValue) {
-    if (advancing.current) return;
+  // No partial results: nothing about the result is shown or fetched until the last answer is in.
+  function answer(value: AnswerValue) {
     const next = { ...answers, [q.id]: value };
     setAnswers(next);
     persist(next);
     track("question_answered", { slug: quiz.slug, index });
     if (index >= total - 1) return finish(next);
-    const nextIndex = index + 1;
-    // Midpoint micro-reveal: once, right before the long middle. Fetch it before moving on,
-    // so it never pops up over a question the taker has already started reading.
-    if (quiz.midpointReveal && !revealed && nextIndex === Math.floor(total / 2)) {
-      advancing.current = true;
-      setRevealed(true);
-      const res = await fetch("/api/attempts/preview", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ slug: quiz.slug, answers: next }),
-      }).catch(() => null);
-      const data = await res?.json().catch(() => null);
-      advancing.current = false;
-      if (data?.leaning) {
-        setLeaning(data.leaning);
-        setStage("reveal");
-      }
-    }
-    setIndex(nextIndex);
+    setIndex(index + 1);
   }
 
   // Number keys pick options on desktop.
@@ -200,7 +178,9 @@ export function QuizRunner({ quiz, minAge, compareToken }: { quiz: ClientQuiz; m
         <button onClick={begin} className="rounded-full bg-ink px-7 py-3.5 text-lg text-paper hover:opacity-90">
           {compareToken ? "Start your half" : "Start the quiz"}
         </button>
-        <span className="text-sm text-muted">Free result · no email needed</span>
+        <span className="text-sm text-muted">
+          {total > 0 ? `${quiz.questions.filter((x) => x.kind !== "attention").length} questions` : "Takes a minute"} · no email needed
+        </span>
       </div>
     );
   }
@@ -218,25 +198,11 @@ export function QuizRunner({ quiz, minAge, compareToken }: { quiz: ClientQuiz; m
     );
   }
 
-  if (stage === "reveal" && leaning) {
-    return (
-      <div className="rounded-2xl border border-line bg-card p-6 text-center">
-        <p className="text-xs uppercase tracking-wide text-muted">Halfway there</p>
-        <p className="mt-3 text-5xl">{leaning.emoji ?? "🔍"}</p>
-        <h2 className="mt-3 font-serif text-2xl">So far you&apos;re leaning toward {leaning.name}…</h2>
-        <p className="mt-2 text-sm text-ink-soft">The second half often changes things. Keep going to find out for sure.</p>
-        <button onClick={() => setStage("quiz")} className="mt-5 rounded-full bg-ink px-6 py-2.5 text-paper">
-          Keep going
-        </button>
-      </div>
-    );
-  }
-
   if (stage === "email" || stage === "submitting") {
     return (
       <div className="rounded-2xl border border-line bg-card p-6">
-        <h2 className="font-serif text-2xl">Your result is ready.</h2>
-        <p className="mt-2 text-sm text-muted">Want a copy in your inbox? Totally optional.</p>
+        <h2 className="font-serif text-2xl">That was the last question.</h2>
+        <p className="mt-2 text-sm text-muted">Want a link to your result page in your inbox? Totally optional.</p>
         <form
           className="mt-4 space-y-3"
           onSubmit={(e) => {
@@ -257,16 +223,16 @@ export function QuizRunner({ quiz, minAge, compareToken }: { quiz: ClientQuiz; m
               className="flex-1 rounded-full border border-line px-4 py-2"
             />
             <button disabled={stage === "submitting" || !email} className="rounded-full bg-ink px-5 py-2 text-paper disabled:opacity-50">
-              Email me and show result
+              Email me and continue
             </button>
           </div>
           <label className="flex items-start gap-2 text-xs text-muted">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-            <span>Also send me a couple of follow-up emails about my result (optional; unsubscribe anytime).</span>
+            <span>Also send me a couple of follow-up emails about this quiz (optional; unsubscribe anytime).</span>
           </label>
         </form>
         <button onClick={() => void submit(answers, false)} disabled={stage === "submitting"} className="mt-4 text-sm text-ink underline">
-          {stage === "submitting" ? "Scoring your answers…" : "Skip, just show my result"}
+          {stage === "submitting" ? "Scoring your answers…" : "Skip, continue"}
         </button>
         {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
       </div>

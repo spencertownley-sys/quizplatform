@@ -27,7 +27,7 @@ const Body = z.object({
   bundleKey: z.string().max(50).optional(),
   /** Visitor accepted analytics cookies; server-side purchase events respect it. */
   analytics: z.boolean().optional(),
-  /** Pricing page: the unchecked "I understand this renews monthly" box. */
+  /** All-Access: the unchecked "I understand this renews monthly" box. */
   renewalConsent: z.boolean().optional(),
   /** Where to come back to (same-site path only). */
   returnTo: z.string().max(300).optional(),
@@ -68,11 +68,13 @@ export async function POST(req: Request) {
 
   if (product === "all_access") {
     const user = await currentUser();
-    if (!user) return fail("sign_in_required", 401, { signInUrl: signInPath("/pricing") });
+    // Offered on the result page after a quiz; come back there (signed in) to see the result.
+    const back = safePath(body.returnTo);
+    if (!user) return fail("sign_in_required", 401, { signInUrl: signInPath(back ?? "/dashboard") });
     if (!body.renewalConsent) return fail("Please tick the box to confirm you understand All-Access renews monthly.");
     if (await hasActiveSubscription(user.id)) return fail("You already have All-Access. Manage it from your dashboard.");
     customerEmail = user.primaryEmail ?? undefined;
-    returnPath = "/dashboard?welcome=1";
+    returnPath = back ?? "/dashboard?welcome=1";
   } else if (product === "snapshot" || product === "deep") {
     if (!body.attemptId) return fail("attemptId is required");
     [attempt] = await db().select().from(t.attempts).where(eq(t.attempts.id, body.attemptId)).limit(1);

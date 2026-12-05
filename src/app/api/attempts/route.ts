@@ -11,7 +11,7 @@ import { AnswerValidationError, scoreQuiz } from "@/lib/engine/score";
 import { variantLabel, variantsFor } from "@/lib/experiments";
 import { comparisonUrl } from "@/lib/links";
 import { sendResultCopy } from "@/lib/notify";
-import { getQuiz } from "@/lib/quizzes";
+import { getQuiz, takeMinAge } from "@/lib/quizzes";
 import { rateLimit } from "@/lib/ratelimit";
 import { ensureGuest } from "@/lib/viewer";
 
@@ -44,7 +44,8 @@ export async function POST(req: Request) {
   const age = await viewerAge(viewer.guestId);
   if (age.underage) return NextResponse.json({ error: "underage" }, { status: 403 });
   if (age.age === null) return NextResponse.json({ error: "age_required" }, { status: 403 });
-  if (age.age < quiz.minAge) return NextResponse.json({ error: `This quiz is for ages ${quiz.minAge} and over.` }, { status: 403 });
+  const minAge = takeMinAge(quiz);
+  if (age.age < minAge) return NextResponse.json({ error: `This quiz is for ages ${minAge} and over.` }, { status: 403 });
 
   let result;
   try {
@@ -103,5 +104,6 @@ export async function POST(req: Request) {
     await sendResultCopy(attempt, quiz);
   });
 
+  // Only where to go next: the result itself is never in this response.
   return NextResponse.json({ id: attempt.id, token: attempt.accessToken, comparison });
 }

@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
   const tall = format === "story";
   const square = format === "square";
   const big = tall ? 120 : square ? 104 : 84;
-  const name = info.outcome?.name ?? info.quiz.title;
+  const name = info.outcome.name;
   const nameSize = Math.min(big, Math.floor((tall || square ? 1800 : 2000) / Math.max(8, name.length)));
 
   return new ImageResponse(
@@ -34,21 +34,21 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
       >
         <div style={{ display: "flex", fontSize: tall ? 40 : 30, letterSpacing: 2, textTransform: "uppercase", color: "#6f675e" }}>{BRAND.name}</div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: tall || square ? "center" : "flex-start", textAlign: tall || square ? "center" : "left" }}>
-          {info.outcome && <div style={{ display: "flex", fontSize: tall ? 220 : square ? 170 : 120, lineHeight: 1 }}>{info.outcome.emoji}</div>}
+          <div style={{ display: "flex", fontSize: tall ? 220 : square ? 170 : 120, lineHeight: 1 }}>{info.outcome.emoji}</div>
           <div style={{ display: "flex", fontSize: tall ? 44 : 34, color: "#6f675e", marginTop: 24 }}>
-            {info.outcome ? `My ${info.quiz.title} result` : `I took the ${info.quiz.title}`}
+            {`My ${info.quiz.title} result`}
           </div>
           <div style={{ display: "flex", fontSize: nameSize, lineHeight: 1.05, marginTop: 12, fontWeight: 700 }}>{name}</div>
-          {info.outcome?.tagline && (
+          {info.outcome.tagline && (
             <div style={{ display: "flex", fontSize: tall ? 46 : 34, marginTop: 20, color: "#3d3833", maxWidth: tall ? 880 : 1000 }}>{info.outcome.tagline}</div>
           )}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: tall ? 38 : 28, color: "#6f675e" }}>
-          <span>What's yours? Free result, no email.</span>
+          <span>What's yours? About {info.quiz.minutes} minutes, no email.</span>
           <span style={{ display: "flex", background: "#1d1a17", color: "#faf7f2", borderRadius: 999, padding: "10px 26px" }}>Take the quiz</span>
         </div>
       </div>
     ),
-    { width, height, emoji: "twemoji", headers: { "Cache-Control": "public, max-age=86400" } },
+    { width, height, emoji: "twemoji", headers: { "Cache-Control": "public, max-age=86400", "X-Robots-Tag": "noindex" } },
   );
 }

@@ -4,28 +4,12 @@ import { RichText, ScoreBar } from "./ui";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Placeholder copy under the blur. Never the paid text: that isn't sent to unpaid viewers. */
+/** Shown to Snapshot buyers under Deep section titles they haven't bought. Never the paid text. */
 const LOCKED_LINE = "This section continues in your Deep Report, written for your result and your exact scores.";
 
 export function ScoresBlock({ model }: { model: ReportModel }) {
   if (!model.dims.length) return null;
-  const unlocked = model.level !== "free";
-  if (!unlocked) {
-    // Decorative preview: a few blurred placeholder bars, then what the Snapshot adds.
-    return (
-      <section className="space-y-4">
-        <h2 className="font-serif text-2xl">Your scores</h2>
-        <div className="locked space-y-4" aria-hidden>
-          {model.dims.slice(0, 4).map((d) => (
-            <ScoreBar key={d.key} label={d.label} pct={d.pct} low={d.low} high={d.high} />
-          ))}
-        </div>
-        <p className="text-sm text-muted">
-          {model.dims.length > 1 ? `All ${model.dims.length} scores` : "Your score"}, with what each one means for you, are in the Snapshot and Deep Report.
-        </p>
-      </section>
-    );
-  }
+  // Unpaid viewers never get here: their model has no dims (src/lib/report.ts lockedModel).
   return (
     <section className="space-y-4">
       <h2 className="font-serif text-2xl">Your scores</h2>
@@ -369,7 +353,7 @@ export function ReviewBlock({ model }: { model: ReportModel }) {
   );
 }
 
-export function DeepBlock({ model, previewLine }: { model: ReportModel; previewLine?: ReportModel["previewLine"] }) {
+export function DeepBlock({ model }: { model: ReportModel }) {
   if (!model.deep.length) return null;
   const full = model.deep.every((s) => s.body);
   return (
@@ -388,12 +372,6 @@ export function DeepBlock({ model, previewLine }: { model: ReportModel; previewL
             ))}
           </ol>
         </nav>
-      )}
-      {previewLine && (
-        <div className="rounded-xl bg-accent-soft p-4 text-sm">
-          <p className="text-xs uppercase tracking-wide text-accent">From your {previewLine.label} score</p>
-          <p className="mt-1">{previewLine.text}</p>
-        </div>
       )}
       {model.deep.map((s, i) => (
         <div key={s.title} id={`section-${i + 1}`} className="scroll-mt-4">

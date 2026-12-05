@@ -2,8 +2,8 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { accessLevel } from "./access";
-import { type Variants, paywallMode } from "./experiments";
 import { getQuiz } from "./quizzes";
+import { resultUnlocked } from "./report";
 
 export const SHARE_FORMATS = {
   og: { width: 1200, height: 630 },
@@ -15,7 +15,7 @@ export type ShareFormat = keyof typeof SHARE_FORMATS;
 
 /**
  * What a public share link may show: the quiz and the headline result only.
- * If the taker is on a full-paywall variant and hasn't paid, the result itself stays private.
+ * Until the taker has paid (free tools aside) the link shows nothing: it is a 404.
  */
 export async function shareInfo(code: string) {
   if (!/^[A-Za-z0-9_-]{6,20}$/.test(code)) return null;
@@ -24,9 +24,10 @@ export async function shareInfo(code: string) {
   const quiz = await getQuiz(a.quizSlug);
   if (!quiz) return null;
   const outcome = quiz.outcomes.find((o) => o.key === a.outcomeKey);
-  const hidden = paywallMode(quiz, (a.variants ?? {}) as Variants) === "full" && (await accessLevel(a)) === "free";
+  // An unpaid result has no public page or card at all (404), not even "someone took this quiz".
+  if (!outcome || !resultUnlocked(quiz, await accessLevel(a))) return null;
   return {
     quiz: { slug: quiz.slug, title: quiz.title, tagline: quiz.tagline, minutes: quiz.minutes },
-    outcome: hidden || !outcome ? null : { key: outcome.key, name: outcome.name, tagline: outcome.tagline, emoji: outcome.emoji ?? "✨", summary: outcome.summary },
+    outcome: { key: outcome.key, name: outcome.name, tagline: outcome.tagline, emoji: outcome.emoji ?? "✨", summary: outcome.summary },
   };
 }

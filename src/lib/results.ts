@@ -4,7 +4,7 @@ import { db, t } from "@/db";
 import type { Attempt } from "@/db/schema";
 import { accessLevel, canViewAttempt, isOwner } from "./access";
 import type { Answers, QuizDefinition, ScoreResult } from "./engine/types";
-import { type Variants, paywallMode } from "./experiments";
+import type { Variants } from "./experiments";
 import { normsFor } from "./norms";
 import { buildReport, type ReportModel } from "./report";
 import { getQuiz } from "./quizzes";
@@ -40,14 +40,7 @@ export async function loadResult(attemptId: string, token: string | null | undef
   const variants = (attempt.variants ?? {}) as Variants;
   const level = await accessLevel(attempt);
   const norms = level === "free" ? null : await normsFor(quiz, scores, attempt.ageBand);
-  const model = buildReport({
-    quiz,
-    scores,
-    answers: attempt.answers as Answers,
-    level,
-    paywall: paywallMode(quiz, variants),
-    norms,
-    freeSections: variants.preview_depth === "section" ? 1 : 0,
-  });
+  // Unpaid viewers of a quiz that sells reports get lockedModel(): nothing about the result.
+  const model = buildReport({ quiz, scores, answers: attempt.answers as Answers, level, norms });
   return { attempt, quiz, viewer, owner: isOwner(attempt, viewer), model, variants };
 }

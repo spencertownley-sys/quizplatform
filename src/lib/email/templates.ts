@@ -51,34 +51,26 @@ ${footer.map((f) => `<p style="font-size:12px;line-height:1.5;color:#6f675e;marg
 const baseFooter = (extra: string[] = []) => [
   ...extra,
   `${esc(BRAND.company)} · Questions? Reply to this email or write to <a href="mailto:${esc(BRAND.supportEmail)}" style="color:#6f675e">${esc(BRAND.supportEmail)}</a>.`,
-  `Lost a link? <a href="${appUrl()}/reports" style="color:#6f675e">Find all your reports</a>.`,
+  `Lost a link? <a href="${appUrl()}/reports" style="color:#6f675e">Find all your results</a>.`,
 ];
 
 function make(kind: EmailKind, to: string, subject: string, title: string, blocks: Block[], footer: string[], unsubscribeUrl?: string): OutgoingEmail {
   return { to, kind, subject, ...layout(title, blocks, footer), ...(unsubscribeUrl ? { unsubscribeUrl } : {}) };
 }
 
-export function resultCopyEmail(a: {
-  to: string;
-  quizTitle: string;
-  outcomeName: string;
-  summary: string;
-  resultUrl: string;
-  sellsReports: boolean;
-}): OutgoingEmail {
+/**
+ * "Email me a link to my result page." Sent right after the last answer, so it carries
+ * no result: no type, score or summary, whether or not the taker pays later.
+ */
+export function resultCopyEmail(a: { to: string; quizTitle: string; resultUrl: string }): OutgoingEmail {
   return make(
     "result_copy",
     a.to,
-    `Your ${a.quizTitle} result: ${a.outcomeName}`,
-    a.outcomeName,
+    `Your ${a.quizTitle} result page`,
+    `Your ${a.quizTitle} result page`,
     [
-      { paragraphs: [`Here's your ${a.quizTitle} result, as you asked.`, a.summary], button: { label: "View your result", url: a.resultUrl } },
-      {
-        small: [
-          "This link is private to you: anyone with it can see this result, so share it only if you want to.",
-          ...(a.sellsReports ? ["Want the full picture? Reports start at $0.99, one-time. No subscription."] : []),
-        ],
-      },
+      { paragraphs: [`Here's the link to your ${a.quizTitle} result page, as you asked.`], button: { label: "Open your result page", url: a.resultUrl } },
+      { small: ["This link is private to you: anyone with it can open the page, so share it only if you want to."] },
     ],
     baseFooter(),
   );
@@ -141,11 +133,11 @@ export function findReportsEmail(a: { to: string; items: { label: string; url: s
   return make(
     "find_reports",
     a.to,
-    "Your quiz results and reports",
+    "Your quiz results",
     "Here are your results",
     [
       a.items.length
-        ? { paragraphs: ["Someone (hopefully you) asked for links to the results and reports saved with this email address."], links: a.items }
+        ? { paragraphs: ["Someone (hopefully you) asked for links to the results saved with this email address."], links: a.items }
         : { paragraphs: ["Someone asked for results saved with this email address, but we don't have any. If you took a quiz without giving an email, your results are saved in the browser you used."] },
       { small: ["These links are private. If you didn't ask for this email, you can ignore it."] },
     ],
@@ -164,24 +156,25 @@ export function comparisonReadyEmail(a: { to: string; quizTitle: string; other: 
   );
 }
 
-export function winbackSampleEmail(a: { to: string; quizTitle: string; outcomeName: string; section: { title: string; teaser: string; body: string }; resultUrl: string; unsubscribeUrl: string }): OutgoingEmail {
-  const paragraphs = [a.section.teaser, ...a.section.body.split(/\n\s*\n/).slice(0, 3)].map((p) => p.replace(/^- /gm, "• "));
+/** First follow-up (opted in, didn't buy). A reminder only: it never contains any part of the result or report. */
+export function winbackReminderEmail(a: { to: string; quizTitle: string; resultUrl: string; unsubscribeUrl: string }): OutgoingEmail {
   return make(
     "winback_sample",
     a.to,
-    `A free section of your ${a.outcomeName} report`,
-    a.section.title,
+    `Your ${a.quizTitle} result is waiting`,
+    "Your result is waiting",
     [
-      { paragraphs: [`Here's one section of your ${a.quizTitle} Deep Report, free, so you can see what's inside.`] },
-      { heading: a.section.title, paragraphs },
-      { button: { label: "See your full result", url: a.resultUrl } },
+      {
+        paragraphs: [`Your answers to the ${a.quizTitle} are saved. Your result is ready whenever you want it.`],
+        button: { label: "Open your result page", url: a.resultUrl },
+      },
     ],
-    baseFooter([`You're getting this because you asked us to email your result and agreed to follow-up emails. <a href="${esc(a.unsubscribeUrl)}" style="color:#6f675e">Unsubscribe</a>.`]),
+    baseFooter([`You're getting this because you asked us to email your result page and agreed to follow-up emails. <a href="${esc(a.unsubscribeUrl)}" style="color:#6f675e">Unsubscribe</a>.`]),
     a.unsubscribeUrl,
   );
 }
 
-export function winbackOfferEmail(a: { to: string; quizTitle: string; outcomeName: string; code: string; resultUrl: string; unsubscribeUrl: string }): OutgoingEmail {
+export function winbackOfferEmail(a: { to: string; quizTitle: string; code: string; resultUrl: string; unsubscribeUrl: string }): OutgoingEmail {
   return make(
     "winback_offer",
     a.to,
@@ -190,10 +183,10 @@ export function winbackOfferEmail(a: { to: string; quizTitle: string; outcomeNam
     [
       {
         paragraphs: [
-          `Your ${a.outcomeName} Deep Report is still waiting. Use code ${a.code} at checkout for a one-time discount.`,
+          `Your ${a.quizTitle} report is still waiting. Use code ${a.code} at checkout for a one-time discount.`,
           "One-time payment, no subscription, 30-day refund. This is the last email we'll send about it.",
         ],
-        button: { label: "Open your result", url: a.resultUrl },
+        button: { label: "Open your result page", url: a.resultUrl },
       },
     ],
     baseFooter([`You're getting this because you agreed to follow-up emails. <a href="${esc(a.unsubscribeUrl)}" style="color:#6f675e">Unsubscribe</a>.`]),

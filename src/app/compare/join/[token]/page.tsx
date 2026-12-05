@@ -5,7 +5,7 @@ import { QuizRunner } from "@/components/QuizRunner";
 import { Container } from "@/components/ui";
 import { db, t } from "@/db";
 import { toClientQuiz } from "@/lib/engine/client";
-import { getQuiz } from "@/lib/quizzes";
+import { getQuiz, takeMinAge } from "@/lib/quizzes";
 
 export const metadata: Metadata = { title: "You've been invited to compare", robots: { index: false } };
 
@@ -41,10 +41,10 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
         <p className="text-xs uppercase tracking-wide text-muted">You&apos;ve been invited</p>
         <h1 className="font-serif text-4xl">Take the {quiz.title} and compare</h1>
         <p className="text-ink-soft">
-          Someone invited you to take the {quiz.title} so you can see your results side by side. When you finish, you&apos;ll both see each other&apos;s headline results and
-          scores, and how closely you match. Your individual answers stay private. About {quiz.minutes} minutes, free.
+          Someone invited you to take the {quiz.title} so you can compare your results side by side, including how closely you match. Your individual answers stay
+          private. About {quiz.minutes} minutes.
         </p>
-        <QuizRunner quiz={toClientQuiz(quiz)} minAge={quiz.minAge} compareToken={token} />
+        <QuizRunner quiz={toClientQuiz(quiz)} minAge={takeMinAge(quiz)} compareToken={token} />
         {quiz.disclaimer && <p className="text-xs text-muted">{quiz.disclaimer}</p>}
       </div>
     </Container>

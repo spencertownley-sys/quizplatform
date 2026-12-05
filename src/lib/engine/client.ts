@@ -4,7 +4,7 @@ import type { FigureShape, MatrixFigure, QuizDefinition, Scale } from "./types";
 
 /**
  * What the quiz runner needs, and nothing more: no weights, no correct answers,
- * no dimensions, no report text. Built on the server, passed to the client component.
+ * no dimensions, no outcomes, no report text. Nothing in it can tell a taker their result. Built on the server, passed to the client component.
  */
 export type ClientQuestion =
   | { id: string; kind: "likert"; text: string; scale: Scale }
@@ -22,8 +22,6 @@ export interface ClientQuiz {
   timeLimitSec?: number;
   trials?: number;
   places?: { id: string; label: string }[];
-  /** Show the "leaning toward…" reveal at the midpoint. */
-  midpointReveal: boolean;
 }
 
 export function toClientQuiz(quiz: QuizDefinition): ClientQuiz {
@@ -68,6 +66,5 @@ export function toClientQuiz(quiz: QuizDefinition): ClientQuiz {
     ...(quiz.ability?.timeLimitSec ? { timeLimitSec: quiz.ability.timeLimitSec } : {}),
     ...(quiz.performance ? { trials: quiz.performance.trials } : {}),
     ...(quiz.structure === "chart" ? { places: CITIES.map((c) => ({ id: c.id, label: `${c.name}, ${c.country}` })) } : {}),
-    midpointReveal: ["trait_profile", "typology", "two_axis_quadrant", "persona_match", "compare"].includes(quiz.structure) && questions.length >= 12,
   };
 }

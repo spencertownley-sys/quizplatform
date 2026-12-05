@@ -9,6 +9,10 @@ import { type AccessLevel, atLeast } from "./products";
  * Builds what a viewer at a given access level may see. Anything above their
  * level is left out of the model entirely (never blurred-but-present), so paid
  * text can't be read from the page source.
+ *
+ * Until payment is confirmed on the server, a quiz that sells reports gives away
+ * nothing about the result: no headline, score, type, runner-up, chart, preview
+ * line or teaser. `lockedModel` is all an unpaid viewer's page is built from.
  */
 
 export interface DimLine {
@@ -30,15 +34,13 @@ export interface DimLine {
 
 export interface ReportModel {
   quiz: Pick<QuizDefinition, "slug" | "title" | "structure" | "category" | "disclaimer"> & { method?: string };
-  /** False when the quiz runs a full paywall and the viewer hasn't paid: even the headline is withheld. */
+  /** False until the viewer has paid (or the quiz is a free tool): the model then holds no result data at all. */
   headlineVisible: boolean;
   outcome: Pick<Outcome, "key" | "name" | "tagline" | "emoji" | "summary">;
   level: AccessLevel;
   locked: boolean;
   dims: DimLine[];
   snapshot: string[];
-  /** Paywall preview: one real, personalized line from the band text of the taker's strongest dimension. */
-  previewLine?: { label: string; text: string };
   extras: { key: string; label: string; value: string; block?: { title: string; body: string } }[];
   runnerUp?: { key: string; name: string; summary?: string };
   ranking?: { key: string; name: string; pct: number }[];
@@ -73,23 +75,38 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Decorative, stable bar widths for locked previews. */
 const placeholderPct = (i: number) => [62, 41, 77, 55, 48, 70, 36, 58, 66, 44, 52, 60][i % 12];
 
-export function buildReport(args: {
-  quiz: QuizDefinition;
-  scores: ScoreResult;
-  answers: Answers;
-  level: AccessLevel;
-  paywall: "free_headline" | "full";
-  norms: Norms | null;
-  /** Deep sections given away in the preview (experiment "preview_depth": first full section). */
-  freeSections?: number;
-}): ReportModel {
+/** Free tools (screeners, reaction time) have nothing to sell, so their result is never locked. */
+export const isFreeTool = (quiz: Pick<QuizDefinition, "isScreener" | "sellsReports">) => !!quiz.isScreener || quiz.sellsReports === false;
+
+/** Whether a viewer at this access level may see anything about their result. */
+export const resultUnlocked = (quiz: Pick<QuizDefinition, "isScreener" | "sellsReports">, level: AccessLevel) => isFreeTool(quiz) || level !== "free";
+
+/** What an unpaid viewer gets: the quiz's own public details and nothing derived from their answers. */
+export function lockedModel(quiz: QuizDefinition): ReportModel {
+  return {
+    quiz: { slug: quiz.slug, title: quiz.title, structure: quiz.structure, category: quiz.category, disclaimer: quiz.disclaimer },
+    headlineVisible: false,
+    outcome: { key: "", name: "", tagline: "", summary: "" },
+    level: "free",
+    locked: true,
+    dims: [],
+    snapshot: [],
+    extras: [],
+    deep: [],
+    norms: null,
+    flags: [],
+  };
+}
+
+export function buildReport(args: { quiz: QuizDefinition; scores: ScoreResult; answers: Answers; level: AccessLevel; norms: Norms | null }): ReportModel {
   const { quiz, scores, answers, norms } = args;
-  const free = quiz.isScreener || quiz.sellsReports === false;
+  if (!resultUnlocked(quiz, args.level)) return lockedModel(quiz);
+  const free = isFreeTool(quiz);
   // Free tools show everything they have; there's nothing to buy.
   const level: AccessLevel = free ? "deep" : args.level;
   const snap = atLeast(level, "snapshot");
   const deep = atLeast(level, "deep");
-  const headlineVisible = args.paywall === "free_headline" || snap;
+  const headlineVisible = true;
 
   const outcome = quiz.outcomes.find((o) => o.key === scores.outcomeKey) ?? quiz.outcomes[0];
   const outcomeName = (key: string) => quiz.outcomes.find((o) => o.key === key)?.name ?? cap(key);
@@ -129,15 +146,6 @@ export function buildReport(args: {
       };
     });
 
-  // One real, personalized line for the paywall preview (strongest dimension's band text).
-  const top = [...quiz.dimensions]
-    .filter((d) => d.report && scores.dimensions[d.key])
-    .sort((a, b) => scores.dimensions[b.key].normalized - scores.dimensions[a.key].normalized)[0];
-  const previewLine =
-    !snap && top?.report && headlineVisible
-      ? { label: top.label, text: firstSentence(top.report[levelOf(scores.dimensions[top.key].normalized)]) }
-      : undefined;
-
   const extras: ReportModel["extras"] = [];
   if (snap) {
     for (const ex of quiz.extras ?? []) {
@@ -168,9 +176,8 @@ export function buildReport(args: {
     locked: !free && !deep,
     dims: headlineVisible ? dims : [],
     snapshot: snap ? outcome.snapshot : [],
-    previewLine,
     extras,
-    deep: headlineVisible ? outcome.deep.map((s, i) => ({ title: s.title, teaser: s.teaser, ...(deep || i < (args.freeSections ?? 0) ? { body: s.body } : {}) })) : [],
+    deep: headlineVisible ? outcome.deep.map((s) => ({ title: s.title, teaser: s.teaser, ...(deep ? { body: s.body } : {}) })) : [],
     norms: snap ? norms : null,
     flags: scores.flags ?? [],
   };

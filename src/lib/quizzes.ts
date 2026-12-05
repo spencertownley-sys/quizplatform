@@ -66,6 +66,12 @@ export const onSale = (q: QuizDefinition) =>
 export const reportMinAge = (q: QuizDefinition) =>
   Math.max(q.minAge, q.category === "Relationships" || q.category === "Career & money" ? 18 : 13);
 
+/**
+ * Who may take a quiz. Results of a quiz that sells reports are only shown once a report
+ * is bought, so a quiz is only open to people old enough to buy one (no dead ends).
+ */
+export const takeMinAge = (q: QuizDefinition) => (sellsReports(q) ? reportMinAge(q) : q.minAge);
+
 export const CATEGORIES: { slug: string; name: Category; blurb: string; emoji: string }[] = [
   { slug: "personality", name: "Personality", emoji: "🧭", blurb: "Type, traits and what drives you." },
   { slug: "relationships", name: "Relationships", emoji: "💞", blurb: "How you love, attach and connect." },

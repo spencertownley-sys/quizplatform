@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { ageBand, ageFromBirthYear, parseAgeCookie, validBirthYear } from "./age";
 import { scoreQuiz } from "./engine/score";
 import type { Outcome, QuizDefinition } from "./engine/types";
-import { EXPERIMENTS, paywallMode, variantFor, variantLabel } from "./experiments";
+import { EXPERIMENTS, variantFor, variantLabel } from "./experiments";
 import { sign, verify } from "./links";
 import { pdfSafe } from "./pdf/ReportPdf";
 import { atLeast, sellableBundles } from "./products";
 import { mergeOverrides } from "./quizzes";
-import { buildReport, firstSentence } from "./report";
+import { buildReport, firstSentence, lockedModel, resultUnlocked } from "./report";
 import { richBlocks } from "./richtext";
 
 const SECRET_BODY = "PAID-BODY-should-never-leak";
@@ -51,28 +51,29 @@ const quiz: QuizDefinition = {
 };
 const answers = { a1: 5, b1: 1 };
 const scores = scoreQuiz(quiz, answers);
-const report = (level: "free" | "snapshot" | "deep", paywall: "free_headline" | "full" = "free_headline", freeSections = 0) =>
-  JSON.stringify(buildReport({ quiz, scores, answers, level, paywall, norms: null, freeSections }));
+const report = (level: "free" | "snapshot" | "deep") => JSON.stringify(buildReport({ quiz, scores, answers, level, norms: null }));
 
 describe("report access levels", () => {
-  it("free: headline, teasers and one real preview line; no paid text, no real scores", () => {
-    const json = report("free");
-    expect(json).toContain("Name a");
-    expect(json).toContain("Teaser one.");
-    expect(json).toContain("A is high."); // personalized preview line, first sentence only
-    expect(json).not.toContain(SECRET_BODY);
-    expect(json).not.toContain("SNAPSHOT-POINT");
-    expect(json).not.toContain("FULL-A-HIGH");
-    expect(json).not.toContain("METHOD-TEXT");
-    const model = JSON.parse(json);
-    expect(model.dims.map((d: { pct: number }) => d.pct)).not.toEqual([100, 0]); // placeholder bars
+  it("unpaid: nothing about the result at all (no headline, score, teaser, preview or flag)", () => {
+    const flagged = { ...scores, flags: ["risk_item"] };
+    const model = buildReport({ quiz, scores: flagged, answers, level: "free", norms: null });
+    expect(model).toEqual(lockedModel(quiz));
+    const json = JSON.stringify(model);
+    for (const leak of ["Name a", "Tagline a", "Summary a", "Teaser one.", "A is high.", "SNAPSHOT-POINT", SECRET_BODY, "METHOD-TEXT", "risk_item", "Name b"]) {
+      expect(json).not.toContain(leak);
+    }
+    expect(model.headlineVisible).toBe(false);
+    expect(model.dims).toEqual([]);
+    expect(model.deep).toEqual([]);
+    expect(resultUnlocked(quiz, "free")).toBe(false);
+    expect(resultUnlocked(quiz, "snapshot")).toBe(true);
   });
 
-  it("full paywall hides even the headline", () => {
-    const json = report("free", "full");
-    expect(json).not.toContain("Name a");
-    expect(json).not.toContain("Summary a");
-    expect(json).not.toContain("Teaser one.");
+  it("the quiz's paywall setting can't bring back a free headline", () => {
+    for (const paywall of ["free_headline", "full", "ab"] as const) {
+      const json = JSON.stringify(buildReport({ quiz: { ...quiz, paywall }, scores, answers, level: "free", norms: null }));
+      expect(json).not.toContain("Name a");
+    }
   });
 
   it("snapshot: real scores, first sentences and key points; still no deep text", () => {
@@ -92,16 +93,11 @@ describe("report access levels", () => {
     expect(json).toContain("METHOD-TEXT");
   });
 
-  it("preview-depth experiment gives away exactly the first section", () => {
-    const json = report("free", "free_headline", 1);
-    expect(json).toContain(`${SECRET_BODY} one`);
-    expect(json).not.toContain(`${SECRET_BODY} two`);
-  });
-
   it("free tools show everything (nothing to sell)", () => {
     const free = { ...quiz, sellsReports: false as const };
-    const json = JSON.stringify(buildReport({ quiz: free, scores, answers, level: "free", paywall: "free_headline", norms: null }));
+    const json = JSON.stringify(buildReport({ quiz: free, scores, answers, level: "free", norms: null }));
     expect(json).toContain(SECRET_BODY);
+    expect(resultUnlocked(free, "free")).toBe(true);
   });
 });
 
@@ -113,11 +109,9 @@ describe("experiments", () => {
     expect(seen).toEqual(new Set(EXPERIMENTS.snapshot_price));
   });
 
-  it("never paywalls screeners, and honors per-quiz A/B", () => {
-    expect(paywallMode({ ...quiz, isScreener: true, paywall: "full" }, {})).toBe("free_headline");
-    expect(paywallMode({ ...quiz, paywall: "ab" }, { paywall: "full" })).toBe("full");
-    expect(paywallMode({ ...quiz, paywall: "ab" }, {})).toBe("free_headline");
-    expect(variantLabel({ sub_offer: "first", paywall: "full" })).toBe("paywall=full;sub_offer=first");
+  it("has no paywall, preview or subscription-timing tests (results stay private until paid)", () => {
+    expect(Object.keys(EXPERIMENTS).sort()).toEqual(["email_timing", "snapshot_price"]);
+    expect(variantLabel({ snapshot_price: "199", email_timing: "after" })).toBe("email_timing=after;snapshot_price=199");
   });
 });
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BuyButton } from "./BuyButton";
 
 /** Subscription checkout: price, renewal and how to cancel sit next to the button, with an unchecked consent box. */
-export function AllAccessCheckout({ priceLabel }: { priceLabel: string }) {
+export function AllAccessCheckout({ priceLabel, returnTo }: { priceLabel: string; returnTo?: string }) {
   const [agreed, setAgreed] = useState(false);
   return (
     <div className="space-y-3">
@@ -15,7 +15,7 @@ export function AllAccessCheckout({ priceLabel }: { priceLabel: string }) {
           or any receipt email.
         </span>
       </label>
-      <BuyButton product="all_access" label={`Start All-Access, ${priceLabel}`} primary renewalConsent={agreed} disabled={!agreed} />
+      <BuyButton product="all_access" label={`Start All-Access, ${priceLabel}`} renewalConsent={agreed} disabled={!agreed} returnTo={returnTo} />
     </div>
   );
 }

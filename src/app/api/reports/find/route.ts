@@ -45,9 +45,9 @@ export async function POST(req: Request) {
     const items: { label: string; url: string }[] = [];
     for (const a of [...attemptRows, ...extraAttempts]) {
       const quiz = await getQuiz(a.quizSlug);
-      const outcome = quiz?.outcomes.find((o) => o.key === a.outcomeKey);
       const date = a.completedAt.toLocaleDateString("en-US", { dateStyle: "medium" });
-      items.push({ label: `${quiz?.title ?? a.quizSlug}: ${outcome?.name ?? "result"} (${date})`, url: resultUrl(a.id, a.accessToken) });
+      // Quiz and date only: the result itself is shown on the page, and only once it's paid for.
+      items.push({ label: `${quiz?.title ?? a.quizSlug} (${date})`, url: resultUrl(a.id, a.accessToken) });
     }
     const comparisonIds = purchaseRows.map((p) => p.comparisonId).filter((id): id is string => !!id);
     if (comparisonIds.length) {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq, gte, inArray, or, sql } from "drizzle-orm";
+import { AllAccessCheckout } from "@/components/AllAccessCheckout";
 import { BuyButton } from "@/components/BuyButton";
 import { PaymentPoller } from "@/components/PaymentPoller";
 import { TrackOnMount } from "@/components/TrackOnMount";
@@ -28,6 +29,7 @@ import { variantLabel } from "@/lib/experiments";
 import { REFUND_DAYS } from "@/lib/fulfill";
 import { PRODUCTS, SNAPSHOT_TEST, atLeast, formatCents, sellableBundles } from "@/lib/products";
 import { listQuizzes, onSale, reportMinAge, sellsReports } from "@/lib/quizzes";
+import { resultUnlocked } from "@/lib/report";
 import { loadResult } from "@/lib/results";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -48,6 +50,8 @@ export default async function ResultPage({
   const paidQuiz = sellsReports(quiz);
   const selling = paidQuiz && onSale(quiz);
   const waitingForPayment = paid === "1" && paidQuiz && level === "free";
+  // Nothing about the result is on this page until payment is confirmed on the server (webhook).
+  const unlocked = resultUnlocked(quiz, level);
   const variant = variantLabel(variants);
 
   const age = await viewerAge(viewer.guestId);
@@ -87,136 +91,140 @@ export default async function ResultPage({
   const onSaleSlugs = new Set(all.filter(onSale).map((q) => q.slug));
   const bundle = sellableBundles(onSaleSlugs).find((b) => b.included.includes(quiz.slug));
   const related = (quiz.related ?? []).map((s) => all.find((q) => q.slug === s)).filter((q) => !!q);
-  const showAllAccessOffer = variants.sub_offer === "first" || paidCount >= 1;
   const snapshotPrice = variants.snapshot_price === "199" ? SNAPSHOT_TEST.priceLabel : PRODUCTS.snapshot.priceLabel;
   const pdfHref = `/api/report/${attempt.id}/pdf?k=${encodeURIComponent(token)}`;
-  const shareTitle = model.headlineVisible ? `I got ${model.outcome.name} on the ${quiz.title}` : `I took the ${quiz.title}`;
+  const shareTitle = `I got ${model.outcome.name} on the ${quiz.title}`;
+  const resultPath = `/result/${attempt.id}?k=${encodeURIComponent(token)}`;
   const risk = model.flags.includes("risk_item");
 
-  // Price card: right after the personalized preview for free results; an upgrade card after Snapshot content.
+  // The paywall appears only here, after the last answer. It shows the options and nothing about the result.
   const paywall = paidQuiz && level !== "deep" && !waitingForPayment && (
-          <section id="unlock" className="scroll-mt-4 rounded-3xl border border-line bg-card p-6">
-            <TrackOnMount event="paywall_view" params={{ slug: quiz.slug, level, variant }} />
-            {!selling ? (
-              <>
-                <h2 className="font-serif text-2xl">Reports for this quiz are coming soon</h2>
-                <p className="mt-1 text-sm text-muted">We&apos;re reviewing the report copy before we sell it. Your free result is yours to keep.</p>
-              </>
-            ) : !oldEnough ? (
-              <>
-                <h2 className="font-serif text-2xl">Reports for this quiz are for adults</h2>
-                <p className="mt-1 text-sm text-muted">Paid reports here are for people {reportMinAge(quiz)} and over. Your free result is yours to keep.</p>
-              </>
-            ) : (
-              <>
-                <h2 className="font-serif text-2xl">{level === "snapshot" ? "Go deeper" : "See the full picture"}</h2>
-                <p className="mt-1 text-sm text-muted">One-time payment. No subscription. {REFUND_DAYS}-day refund if you&apos;re not happy.</p>
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  {level === "free" && (
-                    <div className="flex flex-col rounded-2xl border border-line p-4">
-                      <p className="font-semibold">
-                        {PRODUCTS.snapshot.name} · {snapshotPrice}
-                      </p>
-                      <p className="mt-1 flex-1 text-sm text-muted">{PRODUCTS.snapshot.blurb}</p>
-                      <p className="mt-2 text-xs text-muted">One-time payment. No subscription.</p>
-                      <div className="mt-3">
-                        <BuyButton product="snapshot" attemptId={attempt.id} token={token} slug={quiz.slug} label={`Get Snapshot, ${snapshotPrice}`} />
-                      </div>
-                    </div>
-                  )}
-                  <div className="flex flex-col rounded-2xl border-2 border-ink p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-accent">Most popular</p>
-                    <p className="font-semibold">
-                      {PRODUCTS.deep.name} · {level === "snapshot" ? formatCents(PRODUCTS.deep.cents - PRODUCTS.snapshot.cents) : PRODUCTS.deep.priceLabel}
-                    </p>
-                    <p className="mt-1 flex-1 text-sm text-muted">
-                      {level === "snapshot" ? "Upgrade for the difference: your full personalized report and PDF." : PRODUCTS.deep.blurb}
-                    </p>
-                    <p className="mt-2 text-xs text-muted">One-time payment. No subscription.</p>
-                    <div className="mt-3">
-                      <BuyButton
-                        product="deep"
-                        attemptId={attempt.id}
-                        token={token}
-                        slug={quiz.slug}
-                        primary
-                        label={level === "snapshot" ? `Upgrade, ${formatCents(PRODUCTS.deep.cents - PRODUCTS.snapshot.cents)}` : `Get Deep Report, ${PRODUCTS.deep.priceLabel}`}
-                      />
-                    </div>
-                  </div>
+    <section id="unlock" className="scroll-mt-4 rounded-3xl border border-line bg-card p-6">
+      <TrackOnMount event="paywall_view" params={{ slug: quiz.slug, level, variant }} />
+      {!selling ? (
+        <>
+          <h2 className="font-serif text-2xl">Results for this quiz open soon</h2>
+          <p className="mt-1 text-sm text-muted">Your answers are scored and saved. Keep this page&apos;s link and come back: your result will be here.</p>
+        </>
+      ) : !oldEnough ? (
+        <>
+          <h2 className="font-serif text-2xl">Results for this quiz are for adults</h2>
+          <p className="mt-1 text-sm text-muted">Results here are for people {reportMinAge(quiz)} and over.</p>
+        </>
+      ) : (
+        <>
+          <h2 className="font-serif text-2xl">{level === "snapshot" ? "Go deeper" : "Choose how to see your result"}</h2>
+          <p className="mt-1 text-sm text-muted">
+            {level === "snapshot" ? "Upgrade for the difference." : "Your answers are scored and saved."} Reports are a one-time payment with a {REFUND_DAYS}-day refund.
+          </p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {level === "free" && (
+              <div className="flex flex-col rounded-2xl border border-line p-4">
+                <p className="font-semibold">
+                  {PRODUCTS.snapshot.name} · {snapshotPrice}
+                </p>
+                <p className="mt-1 flex-1 text-sm text-muted">Your result, {PRODUCTS.snapshot.blurb.charAt(0).toLowerCase() + PRODUCTS.snapshot.blurb.slice(1)}</p>
+                <p className="mt-2 text-xs text-muted">One-time payment. No subscription.</p>
+                <div className="mt-3">
+                  <BuyButton product="snapshot" attemptId={attempt.id} token={token} slug={quiz.slug} label={`Get Snapshot, ${snapshotPrice}`} />
                 </div>
-                {bundle && level === "free" && (
-                  <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-paper p-4 sm:flex-row sm:items-center">
-                    <div className="flex-1 text-sm">
-                      <p className="font-semibold">
-                        {bundle.name} · {PRODUCTS.bundle.priceLabel} once
-                      </p>
-                      <p className="text-muted">
-                        Deep Reports for {bundle.included.length} quizzes:{" "}
-                        {bundle.included.map((s) => all.find((q) => q.slug === s)?.title ?? s).join(", ")}. Take the others whenever you like.
-                      </p>
-                    </div>
-                    <div className="sm:w-44">
-                      <BuyButton product="bundle" bundleKey={bundle.key} slug={quiz.slug} returnTo={`/result/${attempt.id}?k=${encodeURIComponent(token)}`} label={`Get bundle, ${PRODUCTS.bundle.priceLabel}`} />
-                    </div>
-                  </div>
-                )}
-                <div className="mt-5 space-y-2 border-t border-line pt-4 text-xs text-muted">
-                  {monthCount >= 25 && <p>{monthCount.toLocaleString("en-US")} reports bought in the last 30 days.</p>}
-                  {reviews.length >= 3 && (
-                    <ul className="space-y-2">
-                      {reviews.map((r) => (
-                        <li key={r.id}>
-                          <span className="text-ink">{"★".repeat(r.rating)}</span> “{r.body}” — {r.displayName}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {showAllAccessOffer && (
-                    <p>
-                      {paidCount >= 1 ? `You've spent ${formatCents(spent)} on reports. ` : "Taking lots of quizzes? "}
-                      <Link href="/pricing" className="underline">
-                        All-Access
-                      </Link>{" "}
-                      is {PRODUCTS.all_access.priceLabel} for every Deep Report on every quiz. It&apos;s a separate plan you choose on its own.
-                    </p>
-                  )}
-                </div>
-              </>
+              </div>
             )}
-          </section>
-        );
+            <div className="flex flex-col rounded-2xl border-2 border-ink p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-accent">Most popular</p>
+              <p className="font-semibold">
+                {PRODUCTS.deep.name} · {level === "snapshot" ? formatCents(PRODUCTS.deep.cents - PRODUCTS.snapshot.cents) : PRODUCTS.deep.priceLabel}
+              </p>
+              <p className="mt-1 flex-1 text-sm text-muted">
+                {level === "snapshot" ? "Upgrade for the difference: your full personalized report and PDF." : `Your result, ${PRODUCTS.deep.blurb.charAt(0).toLowerCase() + PRODUCTS.deep.blurb.slice(1)}`}
+              </p>
+              <p className="mt-2 text-xs text-muted">One-time payment. No subscription.</p>
+              <div className="mt-3">
+                <BuyButton
+                  product="deep"
+                  attemptId={attempt.id}
+                  token={token}
+                  slug={quiz.slug}
+                  primary
+                  label={level === "snapshot" ? `Upgrade, ${formatCents(PRODUCTS.deep.cents - PRODUCTS.snapshot.cents)}` : `Get Deep Report, ${PRODUCTS.deep.priceLabel}`}
+                />
+              </div>
+            </div>
+          </div>
+          {bundle && level === "free" && (
+            <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-paper p-4 sm:flex-row sm:items-center">
+              <div className="flex-1 text-sm">
+                <p className="font-semibold">
+                  {bundle.name} · {PRODUCTS.bundle.priceLabel} once
+                </p>
+                <p className="text-muted">
+                  Deep Reports for {bundle.included.length} quizzes, this one included:{" "}
+                  {bundle.included.map((s) => all.find((q) => q.slug === s)?.title ?? s).join(", ")}. Take the others whenever you like.
+                </p>
+              </div>
+              <div className="sm:w-44">
+                <BuyButton product="bundle" bundleKey={bundle.key} slug={quiz.slug} returnTo={resultPath} label={`Get bundle, ${PRODUCTS.bundle.priceLabel}`} />
+              </div>
+            </div>
+          )}
+          <div className="mt-4 rounded-2xl border border-line p-4">
+            <p className="font-semibold">
+              {PRODUCTS.all_access.name} · {PRODUCTS.all_access.priceLabel}
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {PRODUCTS.all_access.blurb} A separate monthly plan, never added to a one-time purchase. Needs a free account so you can cancel in two clicks.
+              {paidCount >= 1 ? ` You've spent ${formatCents(spent)} on reports so far.` : ""}
+            </p>
+            <div className="mt-3 max-w-md">
+              <AllAccessCheckout priceLabel={PRODUCTS.all_access.priceLabel} returnTo={resultPath} />
+            </div>
+          </div>
+          <div className="mt-5 space-y-2 border-t border-line pt-4 text-xs text-muted">
+            {monthCount >= 25 && <p>{monthCount.toLocaleString("en-US")} reports bought in the last 30 days.</p>}
+            {reviews.length >= 3 && (
+              <ul className="space-y-2">
+                {reviews.map((r) => (
+                  <li key={r.id}>
+                    <span className="text-ink">{"★".repeat(r.rating)}</span> “{r.body}”, {r.displayName}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p>
+              <Link href="/legal/refunds" className="underline">
+                Refunds and cancellation
+              </Link>
+            </p>
+          </div>
+        </>
+      )}
+    </section>
+  );
 
   return (
     <Container>
       <article className="space-y-10">
-        <TrackOnMount event="result_view" params={{ slug: quiz.slug, outcome: model.outcome.key, variant }} />
+        <TrackOnMount event="result_view" params={{ slug: quiz.slug, ...(unlocked ? { outcome: model.outcome.key } : {}), variant }} />
         {risk && <CrisisBanner />}
 
         <header>
           <Link href={`/quiz/${quiz.slug}`} className="text-xs uppercase tracking-wide text-muted hover:underline">
             {quiz.title}
           </Link>
-          {model.headlineVisible ? (
+          {unlocked ? (
             <>
               {model.outcome.emoji && <p className="mt-3 text-6xl">{model.outcome.emoji}</p>}
               <h1 className="mt-2 font-serif text-5xl leading-tight">{model.outcome.name}</h1>
               {model.outcome.tagline && <p className="mt-2 text-lg text-ink-soft">{model.outcome.tagline}</p>}
               <p className="mt-4 text-lg">{model.outcome.summary}</p>
-              {level === "free" && model.runnerUp && <p className="mt-3 text-sm text-ink-soft">Runner-up: <strong>{model.runnerUp.name}</strong></p>}
             </>
           ) : (
             <>
-              <h1 className="mt-2 font-serif text-5xl leading-tight">Your result is ready</h1>
-              <p className="mt-4 text-lg text-ink-soft">Your full result for this quiz is part of the report. Choose an option below to see it.</p>
+              <h1 className="mt-2 font-serif text-5xl leading-tight">You finished the {quiz.title}</h1>
+              <p className="mt-4 text-lg text-ink-soft">Your answers are scored and saved privately. Your result appears on this page once you choose an option below.</p>
             </>
           )}
           {quiz.disclaimer && <p className="mt-4 text-xs text-muted">{quiz.disclaimer}</p>}
-          {paidQuiz && level === "free" && selling && !waitingForPayment && (
-            <a href="#unlock" className="mt-4 inline-block text-sm underline">
-              See your full report ↓
-            </a>
-          )}
         </header>
 
         {waitingForPayment && <PaymentPoller />}
@@ -238,26 +246,20 @@ export default async function ResultPage({
           </section>
         )}
 
-        {model.headlineVisible && (
+        {unlocked && (
           <section className="space-y-3">
             <ShareButtons code={attempt.shareCode} title={shareTitle} />
           </section>
         )}
 
-        {model.screener && <ScreenerBlock model={model} source={model.screener.source} />}
-        {model.performance && <PerformanceBlock model={model} />}
-        {model.quadrant && model.headlineVisible && <QuadrantMap q={model.quadrant} />}
-        {model.chart && <ChartBlock model={model} />}
-        {model.ability && <AbilityBlock model={model} />}
-        <MatchesBlock model={model} />
-        {level === "free" ? (
+        {unlocked ? (
           <>
-            {paidQuiz && <DeepBlock model={model} previewLine={model.previewLine} />}
-            {paywall}
-            {paidQuiz && <ScoresBlock model={model} />}
-          </>
-        ) : (
-          <>
+            {model.screener && <ScreenerBlock model={model} source={model.screener.source} />}
+            {model.performance && <PerformanceBlock model={model} />}
+            {model.quadrant && <QuadrantMap q={model.quadrant} />}
+            {model.chart && <ChartBlock model={model} />}
+            {model.ability && <AbilityBlock model={model} />}
+            <MatchesBlock model={model} />
             {paidQuiz && <ScoresBlock model={model} />}
             <RankingBlock model={model} />
             <ExtrasBlock model={model} />
@@ -275,6 +277,8 @@ export default async function ResultPage({
             <ReviewBlock model={model} />
             {paywall}
           </>
+        ) : (
+          paywall
         )}
 
         {level !== "free" && paidQuiz && (
@@ -305,11 +309,12 @@ export default async function ResultPage({
           </section>
         )}
 
-        {quiz.compare && owner && model.headlineVisible && (
+        {quiz.compare && owner && unlocked && (
           <section className="rounded-2xl border border-line bg-card p-5">
             <h2 className="font-serif text-xl">{quiz.compare.invite}</h2>
             <p className="mt-1 text-sm text-muted">
-              They take the same quiz; you both see your results side by side for free. The full comparison report is {PRODUCTS.comparison.priceLabel}, once, for both of you.
+              They take the same quiz. When they finish, the comparison report shows both results side by side, where you match and where you differ:{" "}
+              {PRODUCTS.comparison.priceLabel}, once, for both of you.
             </p>
             <div className="mt-3">
               <CompareInvite attemptId={attempt.id} other={quiz.compare.other} />
