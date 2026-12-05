@@ -1,15 +1,17 @@
 # Notes for Claude
 
-Quiz platform: free result on every quiz, paid reports ($0.99 Snapshot, $2.99 Deep, $1.99 comparison, $4.99 bundles, $9.99/mo All-Access). See README.md and docs/REQUIREMENTS.md. Writing quiz content: docs/CONTENT_GUIDE.md.
+Quiz platform: results are shown only after payment ($0.99 Snapshot, $2.99 Deep, $1.99 comparison, $4.99 bundles, $9.99/mo All-Access); screeners and the reaction time test are free tools. See README.md and docs/REQUIREMENTS.md. Writing quiz content: docs/CONTENT_GUIDE.md.
 
 ## Non-negotiables
+- No pricing before a quiz is finished: no prices, plans, "free"/"paid" claims, product names or offers on the directory, category, landing or outcome pages, nav, footer, meta, OG or JSON-LD. Prices appear only on the result page after the last answer. `src/test/pricing-words.ts` is the word list; `src/content/no-pricing.test.ts` and `npm run test:http` enforce it.
+- No result before payment: nothing about a result (name, score, type, teaser, preview, chart, share card, email, analytics) leaves the server until a purchase is marked paid by the Stripe webhook (`buildReport` → `lockedModel`). No midpoint reveals, no blurred previews.
 - A one-time purchase must never enroll anyone in a subscription. All-Access is its own product, its own button, its own checkout.
 - Subscription checkout must show price, monthly renewal and how to cancel next to the pay button, with an unchecked consent box. Cancel stays two clicks (dashboard or receipt email → Stripe Customer Portal).
 - No dark patterns: no fake timers, fake viewer counts or reviews, pre-checked boxes, or hidden cancellation. Social proof shows real numbers only.
 - Screeners (structure "screener", isScreener) are always free, never paywalled, published wording unchanged, crisis resources on risk items.
 - No licensed IP in quizzes or reports: no Harry Potter/Hogwarts, Disney, Pokémon, MBTI, CliftonStrengths or "5 Love Languages" names (`lintQuiz` blocks them). Original items; public-domain scales (IPIP, VVIQ, Rosenberg, PHQ-9, GAD-7) are fine.
 - Score on the server only (`scoreQuiz` validates answers). Never trust client-computed results.
-- Paid text is never sent to a browser that hasn't paid: `buildReport` leaves it out of the model (blur is decoration over placeholder copy). Keep it that way; `src/lib/lib.test.ts` checks it.
+- Paid text is never sent to a browser that hasn't paid: `buildReport` leaves it out of the model. Keep it that way; `src/lib/lib.test.ts` checks it.
 - Don't show percentiles or IQ-style estimates until a quiz has ~1,000 takers (`NORM_MIN`).
 - Only `live` quizzes sell reports; content ships as `draft` until a person publishes it in /admin.
 

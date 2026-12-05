@@ -28,11 +28,13 @@ async function step(name, fn) {
   }
 }
 const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+/** Rough check for pricing copy (the full word list is in src/test/pricing-words.ts). */
+const PRICING = /\$\d|\bpricing\b|\bsubscription\b|\ball-access\b|\bdeep report\b|\bone-time\b|\bpaid report/i;
 const expect = (cond, msg) => {
   if (!cond) throw new Error(msg);
 };
 
-/** Answers every question by clicking an option (index picker), handling the midpoint reveal. */
+/** Answers every question by clicking an option (index picker). */
 async function takeQuiz(page, slug, { pick = () => 0, email, startOnPage = false } = {}) {
   if (!startOnPage) await page.goto(`${BASE}/quiz/${slug}`);
   await page.getByRole("button", { name: /start (the quiz|your half)/i }).click();
@@ -40,12 +42,8 @@ async function takeQuiz(page, slug, { pick = () => 0, email, startOnPage = false
     await page.selectOption("#qp-year", "1990");
     await page.getByRole("button", { name: "Continue" }).click();
   }
-  for (let i = 0; i < 200; i++) {
-    if (await page.getByRole("button", { name: "Keep going" }).isVisible().catch(() => false)) {
-      await page.getByRole("button", { name: "Keep going" }).click();
-      continue;
-    }
-    if (await page.getByText("Your result is ready.").isVisible().catch(() => false)) break;
+  for (let i = 0; i < 400; i++) {
+    if (await page.getByText("That was the last question.").isVisible().catch(() => false)) break;
     if (/\/(result|compare)\/[0-9a-f]{8}/.test(page.url())) return;
     const q = page.locator("section[aria-live=polite]");
     if (!(await q.isVisible().catch(() => false))) {
@@ -60,9 +58,9 @@ async function takeQuiz(page, slug, { pick = () => 0, email, startOnPage = false
   }
   if (email) {
     await page.fill("#qp-email", email);
-    await page.getByRole("button", { name: "Email me and show result" }).click();
+    await page.getByRole("button", { name: "Email me and continue" }).click();
   } else {
-    await page.getByRole("button", { name: /Skip, just show my result/ }).click();
+    await page.getByRole("button", { name: /Skip, continue/ }).click();
   }
   await page.waitForURL(/\/(result|compare)\/[0-9a-f]{8}/, { timeout: 20000 });
 }
@@ -72,19 +70,35 @@ const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
+await step("home is a quiz directory with no prices; /pricing redirects there", async () => {
+  await page.goto(`${BASE}/`);
+  await page.getByRole("heading", { name: "Quizzes", level: 1 }).waitFor();
+  const text = await page.locator("body").innerText();
+  expect(!PRICING.test(text), "pricing words on the home page");
+  await page.getByRole("link", { name: /Enneagram Test/ }).first().click();
+  await page.waitForURL(/\/quiz\/enneagram-test/);
+  await page.getByRole("button", { name: /start the quiz/i }).waitFor();
+  const landing = await page.locator("body").innerText();
+  expect(!PRICING.test(landing), "pricing words on the landing page");
+  const res = await page.request.get(`${BASE}/pricing`, { maxRedirects: 0 });
+  expect(res.status() === 301, `pricing ${res.status()}`);
+});
+
 let resultUrl = "";
 await step("guest takes the Enneagram test through the age gate, with email", async () => {
   await takeQuiz(page, "enneagram-test", { pick: (i, n) => (i * 7) % n, email: "guest@example.com" });
   resultUrl = page.url();
   expect(/\/result\/[0-9a-f-]{36}\?k=/.test(resultUrl), `unexpected url ${resultUrl}`);
-  await page.getByText("See the full picture").waitFor();
-  await shot(page, "01-result-free");
+  await page.getByText("Choose how to see your result").waitFor();
+  await shot(page, "01-result-paywall");
 });
 
-await step("free result hides paid text (no section bodies in the HTML)", async () => {
+await step("unpaid result page shows the options and nothing about the result", async () => {
   const html = await page.content();
-  expect(html.includes("Your Deep Report"), "deep section titles missing");
-  expect(html.includes("continues in your Deep Report"), "placeholder text missing");
+  for (const leak of ["Your Deep Report", "continues in your Deep Report", "Key points", "Your scores", "Runner-up", "/s/", "Story image"]) expect(!html.includes(leak), `leaks ${leak}`);
+  for (const price of ["$0.99", "$2.99", "$9.99/month"]) expect(html.includes(price), `missing ${price}`);
+  const api = await page.request.get(`${BASE}/api/attempts/${resultUrl.split("/result/")[1].split("?")[0]}`);
+  expect(api.status() === 402, `result API ${api.status()}`);
 });
 
 await step("buy Snapshot (fake checkout) unlocks scores", async () => {
@@ -129,7 +143,7 @@ await step("refund from the result page relocks the report", async () => {
   await page.getByRole("button", { name: "Yes, refund" }).click();
   await page.getByText(/Refunded\./).waitFor();
   await page.goto(resultUrl);
-  await page.getByText(/Go deeper|See the full picture/).waitFor();
+  await page.getByText(/Go deeper|Choose how to see your result/).waitFor();
 });
 
 await step("find-my-reports sends links (dev outbox)", async () => {
@@ -147,7 +161,7 @@ await step("depression screen shows crisis resources when item 9 is endorsed", a
   await takeQuiz(page, "depression-screen", { pick: () => 1 });
   await page.getByText(/You mentioned thoughts of being better off dead/).waitFor();
   await page.getByText(/988/).first().waitFor();
-  expect(!(await page.getByText("See the full picture").isVisible().catch(() => false)), "screener shows a paywall");
+  expect(!(await page.getByText("Choose how to see your result").isVisible().catch(() => false)), "screener shows a paywall");
   await shot(page, "05-screener");
 });
 
@@ -170,10 +184,10 @@ await step("reaction time test records 5 trials", async () => {
   await shot(page, "06-reaction");
 });
 
-await step("IQ test: free band only, Snapshot adds accuracy, never an IQ number", async () => {
+await step("IQ test: nothing before payment, Snapshot adds accuracy, never an IQ number", async () => {
   await takeQuiz(page, "iq-test", { pick: (i, n) => i % n });
-  await page.getByText("See the full picture").waitFor();
-  expect(!(await page.getByText("Weighted accuracy").isVisible().catch(() => false)), "free result shows Snapshot data");
+  await page.getByText("Choose how to see your result").waitFor();
+  expect(!(await page.getByText("Weighted accuracy").isVisible().catch(() => false)), "unpaid result shows Snapshot data");
   await page.getByRole("button", { name: /Get Snapshot/ }).click();
   await page.waitForURL(/paid=1/);
   await page.getByText("Weighted accuracy").waitFor({ timeout: 15000 });
@@ -194,7 +208,8 @@ await step("compare mode: partner joins by invite, joint report unlocks for both
   await pb.goto(invite);
   await takeQuiz(pb, null, { pick: (i, n) => (i + 2) % n, startOnPage: true });
   await pb.waitForURL(/\/compare\/[0-9a-f]{8}/);
-  await pb.getByText("Overall match").waitFor();
+  await pb.getByText("You've both finished").waitFor();
+  expect(!(await pb.getByText("Overall match", { exact: true }).isVisible().catch(() => false)), "comparison shows a match score before payment");
   await pb.getByRole("button", { name: /Unlock for both of you/ }).click();
   await pb.waitForURL(/paid=1/);
   await pb.getByText("Area by area").waitFor({ timeout: 15000 });
@@ -218,7 +233,7 @@ await step("bundle: one purchase unlocks Deep Reports, including quizzes taken l
   await pc.getByText("How this quiz works").waitFor({ timeout: 15000 });
   await takeQuiz(pc, "love-language-quiz", { pick: (i) => i % 2 });
   await pc.getByText("How this quiz works").waitFor();
-  expect(!(await pc.getByText("See the full picture").isVisible().catch(() => false)), "love language still locked");
+  expect(!(await pc.getByText("Choose how to see your result").isVisible().catch(() => false)), "love language still locked");
   await c.close();
 });
 
@@ -232,21 +247,17 @@ await step("dev sign-in claims this browser's results on the dashboard", async (
   await shot(page, "08-dashboard");
 });
 
-await step("All-Access needs the renewal box ticked, then subscribes", async () => {
-  await page.goto(`${BASE}/pricing`);
+await step("All-Access from the paywall needs the renewal box ticked, then unlocks the result", async () => {
+  await page.goto(resultUrl);
   const start = page.getByRole("button", { name: /Start All-Access/ });
   expect(await start.isDisabled(), "button enabled before consent");
   await page.getByLabel(/renews automatically every month/).check();
   await start.click();
-  await page.waitForURL(/\/dashboard\?welcome=1/);
-  await page.getByText("Welcome to All-Access").waitFor();
+  await page.waitForURL(/paid=1/);
+  await page.getByText("How this quiz works").waitFor({ timeout: 15000 });
+  expect(!(await page.getByText("Choose how to see your result").isVisible().catch(() => false)), "paywall still shown");
+  await page.goto(`${BASE}/dashboard`);
   await page.getByText("Active").waitFor();
-});
-
-await step("All-Access unlocks the Deep Report on an old result", async () => {
-  await page.goto(resultUrl);
-  await page.getByText("How this quiz works").waitFor();
-  expect(!(await page.getByText("See the full picture").isVisible().catch(() => false)), "paywall still shown");
 });
 
 await step("cancel All-Access in two clicks", async () => {

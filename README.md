@@ -1,10 +1,9 @@
 # Quiz Platform
 
-Personality, relationship and brain quizzes with a free result on every quiz and honest, optional paid reports:
+Personality, relationship and brain quizzes. Prices appear only after the last question, and a result is shown only once a report is paid for (mental health screens and the reaction time test are free tools and show their result straight away):
 
 | Tier | Price | What it unlocks |
 | --- | --- | --- |
-| Free | $0 | Headline result, summary, share card. Mental health screens in full. |
 | Snapshot | $0.99 one-time | Every score with what it means, key points, PDF |
 | Deep Report | $2.99 one-time | Full personalized report (score-by-score interpretation + 6–8 written sections), PDF |
 | Comparison | $1.99 one-time | Joint report for two people who took the same quiz, unlocked for both |
@@ -20,16 +19,17 @@ Requirements, market research and conversion strategy: [Quiz Platform — Projec
 ## What's built
 
 - **Quiz engine** (`src/lib/engine`): one data-driven scorer for all 10 structures (trait profile, typology incl. 16-type axes and enneagram wings, two-axis quadrant, timed ability tests with pattern matrices, reaction-time trials, persona match, recommenders, published screeners, couples comparison, birth chart with an ephemeris). Scoring always runs on the server; ties are broken without favoring any outcome; a linter and a simulator check every quiz (every outcome reachable).
-- **The 20 Wave 1 quizzes** (`src/content/quizzes`), with items, per-score interpretation, Deep Report sections and 600–1,000 words of SEO copy each. All ship as **draft**: free results work, and reports go on sale once a person reviews and publishes each quiz in `/admin`.
-- **Guest flow:** quiz landing page (what's free vs. paid up front) → neutral age gate → one question per screen with autosave, back button and a midpoint "leaning toward…" reveal → optional email → free result with a personalized preview → price card (Snapshot / Deep "Most popular" / bundle) → Stripe Checkout → instant unlock, receipt with report link, PDF and refund link.
+- **The 20 Wave 1 quizzes** (`src/content/quizzes`), with items, per-score interpretation, Deep Report sections and 600–1,000 words of SEO copy each. All ship as **draft**: they can be taken, and their results open (reports go on sale) once a person reviews and publishes each quiz in `/admin`.
+- **Guest flow:** site root is a plain directory of quizzes by topic → quiz landing page (what it measures, length, question count, FAQ; no prices) → neutral age gate → one question per screen with autosave and back button (no partial results) → optional email → paywall with the options (Snapshot, Deep "Most popular", bundle where sold, All-Access with its consent box) and nothing about the result → Stripe Checkout → the webhook confirms payment → result unlocks, receipt with report link, PDF and refund link.
+- **No pricing before the end, no result before payment:** `buildReport` returns `lockedModel()` for unpaid viewers, so the result page, `GET /api/attempts/[id]` (402), the PDF (402), share page and card (404), comparison page, emails, dashboard and analytics carry nothing about the result until a purchase is marked paid. Tests: `src/content/no-pricing.test.ts`, `src/lib/lib.test.ts`, `src/lib/payments.int.test.ts` and `npm run test:http`.
 - **Accounts:** Clerk sign-in; dashboard with results, retake trends, comparisons, recommendations, billing (two-click cancel), receipts, refunds and account deletion.
 - **Payments:** Checkout for every product, Snapshot-to-Deep upgrade for the difference, subscription consent box, Customer Portal, idempotent webhooks (paid, expired, subscription changes, refunds, disputes), self-serve 30-day refunds, signed email links (refund, cancel, unsubscribe).
-- **Compare mode:** invite a partner or friend by link; side-by-side results free, joint report paid once for both.
-- **Share cards** in four sizes (link preview, X, story, square) and a public share page that shows only the headline.
-- **SEO:** quiz landing pages with FAQ structured data, one page per outcome, category hubs, sitemap, robots.
+- **Compare mode:** invite a partner or friend by link; the joint report (both results side by side) is paid once for both.
+- **Share cards** in four sizes (link preview, X, story, square) and a public share page that shows only the headline, once the result is paid for.
+- **SEO:** quiz landing pages with Quiz, FAQ and breadcrumb structured data and a per-quiz OG image, one page per outcome, category hubs, sitemap, robots (results, paywall and share links are noindex).
 - **Admin CMS** (`/admin`): metrics from the requirements doc (start rate, completion, paywall→checkout, conversion, AOV, subscription attach, refund and chargeback rates, experiment breakdown); quiz editor (publish, edit, or add quizzes from the catalog without a deploy, checked by the same linter); purchases with refunds; review moderation; email log.
-- **Conversion features from the doc, done honestly:** real social proof only (purchase counts and approved buyer reviews, shown only above thresholds), "No subscription" beside every one-time button, All-Access pitched after a purchase, win-back emails only to people who opted in, and A/B tests (paywall, $0.99 vs $1.99, preview depth, email timing, subscription offer timing). No fake timers, counters or pre-checked boxes.
-- **Safety:** screeners are always free and unchanged, with crisis resources when a risk item is endorsed; age gate (13+, 18+ for relationship and money reports); cookie consent before analytics; privacy, terms and refund pages.
+- **Conversion features from the doc, done honestly:** real social proof only (purchase counts and approved buyer reviews, shown only above thresholds), "No subscription" beside every one-time button, win-back emails only to people who opted in (reminders, never part of the result), and A/B tests ($0.99 vs $1.99, email timing). No fake timers, counters or pre-checked boxes.
+- **Safety:** screeners are always free and unchanged, with crisis resources when a risk item is endorsed; age gate (13+; quizzes whose reports are 18+, relationships and money, can only be taken at 18+); cookie consent before analytics; privacy, terms and refund pages.
 
 Not built: localization (P-15, a "Could"), PayPal as its own integration (it comes through Stripe's payment methods where your account supports it), and the remaining 80 quizzes (the engine and CMS are ready for them).
 
@@ -77,7 +77,8 @@ None of these work in production.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Dev server on :3000 |
-| `npm test` | Engine and library tests, plus lint and reachability checks for every quiz |
+| `npm test` | Engine and library tests, lint and reachability checks for every quiz, and the no-pricing content check |
+| `npm run test:http` | After `npm run build`: starts the production server on a throwaway Postgres (`TEST_DATABASE_URL`, wiped) and checks every public page for pricing words and the result APIs for 402 before payment |
 | `npm run lint` | TypeScript check |
 | `npm run build` | Production build (no secrets needed) |
 | `npm run e2e` | Browser walk-through of the main flows against a running dev server (fake payments) |
@@ -97,10 +98,10 @@ Read [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md). In short: write `src/conten
 src/
   app/                    pages and API routes
     quiz/[slug]           landing page + runner; /results/[outcome] SEO pages
-    result/[attemptId]    free result, preview, price card, Snapshot/Deep report
+    result/[attemptId]    paywall (after the last question), then Snapshot/Deep report
     compare/              invite landing and comparison report
     s/[code]              public share page (images from api/og/[code])
-    dashboard, pricing, reports (find my reports), refund, legal, admin, dev
+    dashboard, reports (find my results), refund, legal, admin, dev
     api/                  attempts, checkout, webhooks, billing portal, refunds, compare, PDF, cron, admin
   components/             runner, reaction test, chart form, report blocks, actions
   content/                the 100-quiz catalog and the quiz definitions
