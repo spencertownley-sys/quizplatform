@@ -309,7 +309,7 @@ export default async function ResultPage({
           </section>
         )}
 
-        {quiz.compare && owner && unlocked && (
+        {quiz.compare && owner && (
           <section className="rounded-2xl border border-line bg-card p-5">
             <h2 className="font-serif text-xl">{quiz.compare.invite}</h2>
             <p className="mt-1 text-sm text-muted">
