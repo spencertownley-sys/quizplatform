@@ -5,8 +5,10 @@ import { catalog } from "@/content/catalog";
 import { lintQuiz } from "@/lib/engine/lint";
 import { listQuizzes } from "@/lib/quizzes";
 import { StatusButtons } from "./StatusButtons";
+import { requireAdminPage } from "@/lib/admin";
 
 export default async function AdminQuizzes() {
+  await requireAdminPage();
   const [quizzes, counts, overrides] = await Promise.all([
     listQuizzes(),
     db()

@@ -1,4 +1,5 @@
 import "server-only";
+import { notFound } from "next/navigation";
 import { currentUser, isAdmin, type SessionUser } from "./auth";
 import { devToolsEnabled } from "./env";
 import { lintQuiz } from "./engine/lint";
@@ -12,6 +13,18 @@ export async function adminUser(): Promise<SessionUser | null> {
   if (isAdmin(user)) return user;
   if (devToolsEnabled() && process.env.DEV_ADMIN === "1") return user;
   return null;
+}
+
+/**
+ * For admin pages: 404 unless the viewer is an admin. Call it first in every admin page,
+ * not only in the admin layout: layouts and pages render in parallel, so a page's own
+ * output (quiz definitions with report text, purchases, emails) is streamed even when
+ * the layout calls notFound().
+ */
+export async function requireAdminPage(): Promise<SessionUser> {
+  const admin = await adminUser();
+  if (!admin) notFound();
+  return admin;
 }
 
 export interface QuizCheck {

@@ -2,8 +2,10 @@ import { desc, ne } from "drizzle-orm";
 import { db, t } from "@/db";
 import { PRODUCTS, type ProductKey, formatCents } from "@/lib/products";
 import { AdminAction } from "../AdminButtons";
+import { requireAdminPage } from "@/lib/admin";
 
 export default async function AdminPurchases() {
+  await requireAdminPage();
   const rows = await db().select().from(t.purchases).where(ne(t.purchases.status, "pending")).orderBy(desc(t.purchases.createdAt)).limit(200);
   return (
     <div className="space-y-4">

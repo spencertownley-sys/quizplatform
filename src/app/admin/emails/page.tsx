@@ -1,7 +1,9 @@
 import { desc } from "drizzle-orm";
 import { db, t } from "@/db";
+import { requireAdminPage } from "@/lib/admin";
 
 export default async function AdminEmails() {
+  await requireAdminPage();
   const rows = await db()
     .select({ id: t.emails.id, to: t.emails.to, kind: t.emails.kind, subject: t.emails.subject, status: t.emails.status, error: t.emails.error, createdAt: t.emails.createdAt })
     .from(t.emails)

@@ -4,12 +4,13 @@ import { eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { catalog } from "@/content/catalog";
 import { codeQuizzes } from "@/content/quizzes/_registry";
-import { checkQuiz } from "@/lib/admin";
+import { checkQuiz, requireAdminPage } from "@/lib/admin";
 import { getQuiz } from "@/lib/quizzes";
 import { quizTemplate } from "@/lib/templates";
 import { QuizEditor } from "./QuizEditor";
 
 export default async function EditQuiz({ params }: { params: Promise<{ slug: string }> }) {
+  await requireAdminPage();
   const { slug } = await params;
   const existing = await getQuiz(slug);
   const entry = catalog.find((c) => c.slug === slug);

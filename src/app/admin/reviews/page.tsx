@@ -1,9 +1,11 @@
 import { desc } from "drizzle-orm";
 import { db, t } from "@/db";
 import { AdminAction } from "../AdminButtons";
+import { requireAdminPage } from "@/lib/admin";
 
 /** Buyer reviews. Only approved ones are shown on result pages, and only once a quiz has three. */
 export default async function AdminReviews() {
+  await requireAdminPage();
   const rows = await db().select().from(t.reviews).orderBy(desc(t.reviews.createdAt)).limit(200);
   return (
     <div className="space-y-4">

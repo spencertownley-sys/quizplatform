@@ -114,6 +114,22 @@ describe.skipIf(!base)("public pages and result access (running server)", async 
     expect(robots).toMatch(/Disallow: \/s\//);
   });
 
+  it("admin pages 404 for visitors with none of the page in the response (not even the React payload)", async () => {
+    const q = codeQuizzes.find((x) => x.slug === PAID_QUIZ)!;
+    const reportText = q.outcomes.flatMap((o) => o.deep.map((s) => s.title));
+    for (const path of ["/admin", "/admin/quizzes", `/admin/quizzes/${q.slug}`, "/admin/purchases", "/admin/emails", "/admin/reviews", "/admin/launch"]) {
+      const html = await new Browser().fetch(path);
+      expect(html.status, path).toBe(404);
+      // A client-side navigation asks for the React payload instead (Next redirects it to ?_rsc=…).
+      const rsc = await fetch(`${base}${path}`, { headers: { RSC: "1" } });
+      for (const body of [await html.text(), await rsc.text()]) {
+        expect(body, path).not.toContain('"deep":[');
+        expect(body, path).not.toContain("Purchase conversion");
+        for (const title of reportText) expect(body, path).not.toContain(title);
+      }
+    }
+  });
+
   describe.skipIf(!dbUrl)("finishing a quiz", async () => {
     process.env.DATABASE_URL = dbUrl;
     const { eq } = await import("drizzle-orm");

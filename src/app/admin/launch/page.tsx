@@ -6,6 +6,7 @@ import { listQuizzes } from "@/lib/quizzes";
 import { stripe } from "@/lib/stripe";
 import { stripeMode, stripeStatus } from "@/lib/stripe-setup";
 import { AdminAction } from "../AdminButtons";
+import { requireAdminPage } from "@/lib/admin";
 
 const BADGE: Record<CheckStatus, { text: string; cls: string }> = {
   done: { text: "Done", cls: "bg-good-soft text-good" },
@@ -16,6 +17,7 @@ const BADGE: Record<CheckStatus, { text: string; cls: string }> = {
 
 /** Everything that has to be true before taking real payments, checked live. */
 export default async function LaunchChecklist() {
+  await requireAdminPage();
   const url = appUrl();
   const quizzes = await listQuizzes();
   const checks = launchChecks({

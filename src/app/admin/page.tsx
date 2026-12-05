@@ -3,6 +3,7 @@ import { and, gte, inArray, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { formatCents } from "@/lib/products";
 import { listQuizzes } from "@/lib/quizzes";
+import { requireAdminPage } from "@/lib/admin";
 
 /**
  * "What to measure" from the requirements doc: start rate, completion rate,
@@ -11,6 +12,7 @@ import { listQuizzes } from "@/lib/quizzes";
  * money comes from the purchases table.
  */
 export default async function AdminMetrics({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  await requireAdminPage();
   const days = Math.min(365, Math.max(1, Number((await searchParams).days ?? 30) || 30));
   const since = new Date(Date.now() - days * 86_400_000);
   const sinceDay = since.toISOString().slice(0, 10);
