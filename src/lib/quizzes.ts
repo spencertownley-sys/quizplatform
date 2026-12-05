@@ -2,7 +2,7 @@ import "server-only";
 import { db, hasDatabase, t } from "@/db";
 import { catalog } from "@/content/catalog";
 import { codeQuizzes } from "@/content/quizzes/_registry";
-import type { Category, QuizDefinition } from "./engine/types";
+import type { QuizDefinition } from "./engine/types";
 
 /**
  * The live quiz set: code definitions with admin edits (quiz_overrides) on top.
@@ -72,19 +72,7 @@ export const reportMinAge = (q: QuizDefinition) =>
  */
 export const takeMinAge = (q: QuizDefinition) => (sellsReports(q) ? reportMinAge(q) : q.minAge);
 
-export const CATEGORIES: { slug: string; name: Category; blurb: string; emoji: string }[] = [
-  { slug: "personality", name: "Personality", emoji: "🧭", blurb: "Type, traits and what drives you." },
-  { slug: "relationships", name: "Relationships", emoji: "💞", blurb: "How you love, attach and connect." },
-  { slug: "brain", name: "Brain", emoji: "🧠", blurb: "Reasoning, reaction time and how your mind works." },
-  { slug: "career", name: "Career & money", emoji: "🧰", blurb: "Work that fits and how you handle money." },
-  { slug: "style", name: "Style", emoji: "🎨", blurb: "Colors, looks and taste, matched to you." },
-  { slug: "spiritual", name: "Spiritual", emoji: "✨", blurb: "Animal guides, charts and symbols." },
-  { slug: "fandom", name: "Fandom-style", emoji: "🏰", blurb: "Houses, heroes and worlds of your own." },
-  { slug: "wellbeing", name: "Wellbeing (free)", emoji: "🌱", blurb: "Validated screens, always free." },
-];
-
-export const categoryBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
-export const categorySlug = (name: Category) => CATEGORIES.find((c) => c.name === name)?.slug ?? "personality";
+export { CATEGORIES, categoryBySlug, categoryLabel, categorySlug } from "./categories";
 
 /** Catalog entries not built yet, for "coming soon". */
 export async function plannedQuizzes() {

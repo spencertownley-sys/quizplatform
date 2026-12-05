@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { BRAND } from "@/lib/brand";
-import { PRODUCTS } from "@/lib/products";
 
 export const metadata: Metadata = { title: "Terms" };
 
@@ -22,13 +21,13 @@ export default function Terms() {
         <p>You must be 13 or older. Some quizzes and all relationship and money reports are for adults 18 and over.</p>
         <h2 className="font-serif text-2xl">One-time purchases</h2>
         <p>
-          Snapshots ({PRODUCTS.snapshot.priceLabel}), Deep Reports ({PRODUCTS.deep.priceLabel}), comparison reports ({PRODUCTS.comparison.priceLabel}) and bundles (
-          {PRODUCTS.bundle.priceLabel}) are single payments. They never start a subscription. You can request a full refund within 30 days; see{" "}
-          <Link href="/legal/refunds">refunds and cancellation</Link>.
+          When you finish a quiz that offers reports, your result is shown once you choose one. Snapshots, Deep Reports, comparison reports and bundles are single
+          payments, at the price shown on your result page before checkout. They never start a subscription. You can request a full refund within 30 days; see{" "}
+          <Link href="/legal/refunds">refunds and cancellation</Link>. Mental health screens and free tools show their results without any purchase.
         </p>
         <h2 className="font-serif text-2xl">All-Access subscription</h2>
         <p>
-          All-Access costs {PRODUCTS.all_access.priceLabel}. It renews automatically each month, charging the card you used, until you cancel. You can cancel at any
+          All-Access is billed monthly at the price shown next to its button before checkout. It renews automatically each month, charging the card you used, until you cancel. You can cancel at any
           time in two clicks from your dashboard or from the link in any receipt email; you keep access until the end of the month you&apos;ve paid for and won&apos;t be
           charged again. We&apos;ll tell you before any price change, and you can cancel before it applies.
         </p>

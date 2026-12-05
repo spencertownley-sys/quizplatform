@@ -3,16 +3,17 @@ import Link from "next/link";
 import { ClerkProvider } from "@clerk/nextjs";
 import { AccountLinks } from "@/components/AccountLinks";
 import { Consent, CookieSettingsLink } from "@/components/Consent";
-import { BRAND, PROMISES } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
 import { appUrl, clerkEnabled, devToolsEnabled } from "@/lib/env";
 import "./globals.css";
 
+// No prices, plans or offers in site-wide metadata: they appear only after a quiz is finished.
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
-  title: { default: `${BRAND.name}: free personality, relationship and brain quizzes`, template: `%s · ${BRAND.name}` },
-  description:
-    "Free personality, relationship and brain quizzes with a free result every time. Optional reports from $0.99, one-time. No subscriptions hidden in the fine print.",
+  title: { default: `${BRAND.name}: personality, relationship and brain quizzes`, template: `%s · ${BRAND.name}` },
+  description: "Personality, relationship, brain and style quizzes, grouped by topic. Short, private and no email needed.",
   openGraph: { siteName: BRAND.name, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#faf7f2" };
@@ -31,14 +32,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {BRAND.name}
             </Link>
             <div className="flex items-center gap-3 text-sm sm:gap-4">
-              <Link href="/quizzes" className="text-muted hover:text-ink">
+              <Link href="/" className="text-muted hover:text-ink">
                 Quizzes
               </Link>
-              <Link href="/pricing" className="hidden text-muted hover:text-ink sm:inline">
-                All-Access
-              </Link>
               <Link href="/reports" className="hidden text-muted hover:text-ink md:inline">
-                Find my reports
+                Find my results
               </Link>
               {(clerk || devToolsEnabled()) && <AccountLinks clerk={clerk} />}
             </div>
@@ -51,29 +49,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <footer className="mt-16 border-t border-line">
           <div className="mx-auto max-w-5xl px-4 py-8 text-sm text-muted">
-            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-ink-soft">
-              {PROMISES.map((p) => (
-                <li key={p}>✓ {p}</li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
-              <Link href="/quizzes" className="underline hover:text-ink">
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <Link href="/" className="underline hover:text-ink">
                 All quizzes
               </Link>
-              <Link href="/pricing" className="underline hover:text-ink">
-                Pricing
-              </Link>
               <Link href="/reports" className="underline hover:text-ink">
-                Find my reports
+                Find my results
               </Link>
               <Link href="/legal/privacy" className="underline hover:text-ink">
                 Privacy
               </Link>
               <Link href="/legal/terms" className="underline hover:text-ink">
                 Terms
-              </Link>
-              <Link href="/legal/refunds" className="underline hover:text-ink">
-                Refunds and cancellation
               </Link>
               <CookieSettingsLink />
               <a href={`mailto:${BRAND.supportEmail}`} className="underline hover:text-ink">

@@ -5,12 +5,3 @@ export const BRAND = {
   /** Legal entity shown in the footer and receipts. */
   company: process.env.NEXT_PUBLIC_COMPANY_NAME ?? "Quiz Platform",
 };
-
-/** The promises shown across the site. Keep them true. */
-export const PROMISES = [
-  "Free result on every quiz",
-  "No email required",
-  "One-time reports never turn into subscriptions",
-  "30-day refund, no questions",
-  "Cancel All-Access in two clicks",
-];

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { categoryLabel } from "@/lib/categories";
 import type { QuizDefinition } from "@/lib/engine/types";
 import { richBlocks } from "@/lib/richtext";
 
@@ -62,19 +63,28 @@ export function Section({ title, children, id, className = "" }: { title?: React
   );
 }
 
-export function QuizCard({ quiz, emoji }: { quiz: Pick<QuizDefinition, "slug" | "title" | "tagline" | "category" | "minutes" | "questions" | "structure" | "isScreener">; emoji?: string }) {
+/** A link to a quiz's landing page. Never mentions prices or results. */
+export function QuizCard({
+  quiz,
+  emoji,
+  showCategory = true,
+}: {
+  quiz: Pick<QuizDefinition, "slug" | "title" | "tagline" | "category" | "minutes" | "questions" | "structure">;
+  emoji?: string;
+  showCategory?: boolean;
+}) {
   const count =
     quiz.structure === "performance" ? "5 trials" : quiz.structure === "chart" ? "3 details" : `${quiz.questions.filter((q) => q.kind !== "attention").length} questions`;
   return (
     <Link href={`/quiz/${quiz.slug}`} className="group flex h-full flex-col rounded-2xl border border-line bg-card p-5 transition hover:border-ink">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs uppercase tracking-wide text-muted">{quiz.category}</p>
+        {showCategory ? <p className="text-xs uppercase tracking-wide text-muted">{categoryLabel(quiz.category)}</p> : <span />}
         {emoji && <span className="text-2xl leading-none">{emoji}</span>}
       </div>
       <h3 className="mt-1 font-serif text-xl group-hover:underline">{quiz.title}</h3>
       <p className="mt-1 flex-1 text-sm text-ink-soft">{quiz.tagline}</p>
       <p className="mt-3 text-xs text-muted">
-        {count} · about {quiz.minutes} min{quiz.isScreener ? " · always free" : ""}
+        {count} · about {quiz.minutes} min
       </p>
     </Link>
   );

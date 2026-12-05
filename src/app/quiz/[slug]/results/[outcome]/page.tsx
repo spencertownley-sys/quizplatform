@@ -3,11 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container, RichText } from "@/components/ui";
 import { codeQuizzes } from "@/content/quizzes/_registry";
-import { getQuiz, sellsReports } from "@/lib/quizzes";
+import { BRAND } from "@/lib/brand";
+import { outcomeDescription } from "@/lib/landing";
+import { getQuiz } from "@/lib/quizzes";
 
 export const revalidate = 300;
 
-/** One indexable page per outcome ("Anxious attachment style"), for people searching after a result elsewhere. */
+/**
+ * One indexable page per possible outcome ("Anxious attachment style"), for people searching
+ * after a result elsewhere. General public copy only (tagline and "about"): never a taker's
+ * own result, never report text, never prices.
+ */
 export function generateStaticParams() {
   return codeQuizzes.flatMap((q) => q.outcomes.map((o) => ({ slug: q.slug, outcome: o.key })));
 }
@@ -23,7 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const data = await load(params);
   if (!data) return {};
   const title = `${data.o.name}: ${data.quiz.title.replace(/\s*\(.*\)$/, "")} result`;
-  return { title, description: data.o.summary.slice(0, 158), alternates: { canonical: `/quiz/${data.quiz.slug}/results/${data.o.key}` } };
+  const description = outcomeDescription(data.quiz, data.o);
+  const url = `/quiz/${data.quiz.slug}/results/${data.o.key}`;
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "article", siteName: BRAND.name } };
 }
 
 export default async function OutcomePage({ params }: { params: Promise<{ slug: string; outcome: string }> }) {
@@ -45,23 +53,10 @@ export default async function OutcomePage({ params }: { params: Promise<{ slug: 
           </h1>
           <p className="mt-2 text-lg text-ink-soft">{o.tagline}</p>
         </header>
-        <p className="text-lg">{o.summary}</p>
-        <RichText text={o.about} />
-        {o.deep.length > 0 && sellsReports(quiz) && (
-          <section className="rounded-2xl border border-line bg-card p-6">
-            <h2 className="font-serif text-2xl">Inside the {o.name} Deep Report</h2>
-            <ul className="mt-3 space-y-2 text-sm">
-              {o.deep.map((s) => (
-                <li key={s.title}>
-                  <span className="font-semibold">{s.title}.</span> <span className="text-ink-soft">{s.teaser}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <RichText text={o.about} className="text-lg" />
         <div className="rounded-2xl bg-ink p-6 text-paper">
           <p className="font-serif text-2xl">Is this you?</p>
-          <p className="mt-1 text-sm opacity-80">Take the {quiz.title} to find out. Free result, about {quiz.minutes} minutes, no email.</p>
+          <p className="mt-1 text-sm opacity-80">Take the {quiz.title} to find out. About {quiz.minutes} minutes, no email needed.</p>
           <Link href={`/quiz/${quiz.slug}`} className="mt-4 inline-block rounded-full bg-paper px-5 py-2 text-ink">
             Take the quiz
           </Link>
