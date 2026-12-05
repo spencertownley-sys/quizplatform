@@ -18,11 +18,11 @@ const quiz: QuizDefinition = {
   slug: "depression-screen",
   n: 98,
   title: "Depression Screen (PHQ-9)",
-  tagline: "The 9-question screen doctors use. Free, private, 2 minutes.",
+  tagline: "The 9-question screen doctors use. Private, about 2 minutes.",
   category: "Wellbeing (free)",
   structure: "screener",
   description:
-    "Take the PHQ-9, the nine-question depression screen used in clinics worldwide. Free, no email, with your score explained and where to get support.",
+    "Take the PHQ-9, the nine-question depression screen used in clinics worldwide. No email needed, with your score explained and where to get support.",
   disclaimer:
     "A screen is not a diagnosis. Only a qualified health professional can diagnose depression. If you are in crisis or thinking about harming yourself, call or text 988 in the US, or your local emergency number, now.",
   instructions: "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
@@ -124,11 +124,11 @@ const quiz: QuizDefinition = {
   ],
   seo: {
     intro:
-      "The PHQ-9 is the nine-question depression screen used by doctors and clinics around the world. This is the full questionnaire, unchanged, with instant scoring and a plain-language explanation of what your score means. It's free, takes about two minutes, needs no email, and we never sell your answers. A screen can't diagnose depression, but it can help you decide whether to talk to a professional, and give you something concrete to bring to that conversation.",
+      "The PHQ-9 is the nine-question depression screen used by doctors and clinics around the world. This is the full questionnaire, unchanged, with instant scoring and a plain-language explanation of what your score means. It takes about two minutes, needs no email, and we never sell your answers. A screen can't diagnose depression, but it can help you decide whether to talk to a professional, and give you something concrete to bring to that conversation.",
     measures:
       "The PHQ-9 asks how often, over the last two weeks, you've been bothered by nine problems that match the symptoms clinicians use to recognize a depressive episode: low interest or pleasure, low mood, sleep changes, tiredness, appetite changes, feelings of worthlessness or guilt, trouble concentrating, slowed or restless movement, and thoughts of death or self-harm.\n\nEach answer is scored from 0 to 3, so the total runs from 0 to 27. The published ranges are minimal (0–4), mild (5–9), moderate (10–14), moderately severe (15–19) and severe (20–27). A final question asks how much these problems affect your daily life; it isn't scored, but it matters to a clinician.\n\nBecause the PHQ-9 tracks severity, clinicians also use it over time to see whether treatment is helping. Retaking it every few weeks can show you the same thing.",
     origin:
-      "The PHQ-9 was developed by Drs. Robert Spitzer, Janet Williams and Kurt Kroenke and colleagues as part of the Patient Health Questionnaire, and published in 2001. It is free to use and has been studied in many countries and languages, which is one reason it became a standard first step in primary care.\n\nIts limits are worth knowing: it relies on how you describe the last two weeks, it doesn't rule out other causes of the same symptoms (such as thyroid conditions, medications, grief or sleep disorders), and it can't replace a conversation with a professional who knows your history.",
+      "The PHQ-9 was developed by Drs. Robert Spitzer, Janet Williams and Kurt Kroenke and colleagues as part of the Patient Health Questionnaire, and published in 2001. It is openly available and has been studied in many countries and languages, which is one reason it became a standard first step in primary care.\n\nIts limits are worth knowing: it relies on how you describe the last two weeks, it doesn't rule out other causes of the same symptoms (such as thyroid conditions, medications, grief or sleep disorders), and it can't replace a conversation with a professional who knows your history.",
     faqs: [
       {
         q: "Is this an official depression test?",
@@ -143,12 +143,8 @@ const quiz: QuizDefinition = {
         a: "Because it's an important symptom that people often don't mention unless asked. If you answered anything other than \"Not at all\" on that question, we show crisis resources with your result. In the US you can call or text 988 at any time to talk to a trained counselor for free.",
       },
       {
-        q: "Is this test free? Will I be charged later?",
-        a: "Yes, it's completely free, with no email required and no paid upgrade. We never charge for mental health screens. Your result is shown on the page right away.",
-      },
-      {
         q: "How often can I take it?",
-        a: "The PHQ-9 asks about the last two weeks, so retaking it every two to four weeks is a reasonable way to track changes. If you create a free account, your results are saved so you can see the trend.",
+        a: "The PHQ-9 asks about the last two weeks, so retaking it every two to four weeks is a reasonable way to track changes. If you create an account, your results are saved so you can see the trend.",
       },
     ],
     keywords: ["depression test", "phq-9", "depression quiz"],

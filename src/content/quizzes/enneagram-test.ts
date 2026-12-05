@@ -23,7 +23,7 @@ const quiz: QuizDefinition = {
   category: "Personality",
   structure: "typology",
   description:
-    "Take a free Enneagram test with 90 original questions. Find your core type, your wing and your strongest instinct, with honest, practical insight.",
+    "Take an Enneagram test with 90 original questions. Find your core type, your wing and your strongest instinct, with honest, practical insight.",
   disclaimer:
     "This Enneagram test is for self-reflection, not a scientific or clinical assessment. Use your result as a starting point for curiosity, not a fixed label.",
   method: md(
@@ -51,11 +51,11 @@ const quiz: QuizDefinition = {
   outcomes: [t1, t2, t3, t4, t5, t6, t7, t8, t9],
   seo: {
     intro:
-      "This free Enneagram test helps you discover which of the nine Enneagram types best matches what drives you. In about 15 minutes you'll rate 90 original statements about your habits, motivations and reactions. You'll get your core type, your wing (the neighboring type that colors your style) and your strongest instinct: self-preservation, social or one-to-one. You'll also see how strongly each of the nine patterns shows up in your answers. Think of the result as a mirror for self-reflection rather than a verdict. It can give you words for patterns you've sensed for years, plus practical ideas for growth.",
+      "This Enneagram test helps you discover which of the nine Enneagram types best matches what drives you. In about 15 minutes you'll rate 90 original statements about your habits, motivations and reactions. You'll get your core type, your wing (the neighboring type that colors your style) and your strongest instinct: self-preservation, social or one-to-one. You'll also see how strongly each of the nine patterns shows up in your answers. Think of the result as a mirror for self-reflection rather than a verdict. It can give you words for patterns you've sensed for years, plus practical ideas for growth.",
     measures: md(
       "The Enneagram describes nine personality types, each organized around a core motivation: what a person most wants and most wants to avoid. Type 1 is driven to be good and to do things right; Type 2 to be loved and needed; Type 3 to feel valuable and successful; Type 4 to be authentic and significant; Type 5 to understand and be capable; Type 6 to feel safe and supported; Type 7 to be free and satisfied; Type 8 to stay strong and in charge of their own life; and Type 9 to keep the peace, inside and out. Because the system focuses on why people act, two people can behave the same way for very different reasons.",
       "This test scores all nine types, so you see your full profile rather than a single label. Your highest score is your core type. Your wing is the stronger of your type's two neighbors on the Enneagram circle; a Type 4, for example, might lean toward Type 3 or Type 5. The test also measures the three instincts many Enneagram teachers describe: self-preservation (comfort, health and resources), social (groups and belonging) and one-to-one (intense, close connection).",
-      "Your free result names your type. The Snapshot shows every score, and the Deep Report explores your core desire and fear, how you tend to change under stress and in growth, your relationships, work and blind spots, and concrete growth practices, along with your wing and instinct.",
+      "Your result names your type, along with your wing and instinct.",
     ),
     origin: md(
       "The nine-pointed Enneagram symbol was introduced to Western audiences in the early 20th century by the teacher G. I. Gurdjieff, though not as a personality system. The nine personality types as most people know them today come mainly from the work of Oscar Ichazo in the 1950s and 1960s and the psychiatrist Claudio Naranjo in the 1970s, and they spread widely through books and workshops from the 1980s on. Claims that the types are ancient, or that they come from one particular spiritual tradition, are often repeated but poorly documented.",

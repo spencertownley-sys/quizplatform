@@ -202,7 +202,7 @@ This is a self-report snapshot, shaped by your current relationship, recent stre
     },
   },
   seo: {
-    intro: `A love language is the way you most naturally give and receive care. This free love language quiz asks 30 quick either-or questions, each pitting two kinds of care against each other, then ranks all five: affirming words, quality time, thoughtful gifts, helpful actions and physical affection. Your top language is free to see. The optional Deep Report explains your full ranking, how you give love versus how you like to receive it, what drains you, a translation guide for your partner, 30 specific ideas for your top language, and how it plays out with friends, family and during conflict.`,
+    intro: `A love language is the way you most naturally give and receive care. This love language quiz asks 30 quick either-or questions, each pitting two kinds of care against each other, then ranks all five: affirming words, quality time, thoughtful gifts, helpful actions and physical affection.`,
     measures: `The quiz looks at five kinds of care. Affirming words means compliments, encouragement and hearing "I love you." Quality time means undivided, unhurried attention. Thoughtful gifts means tokens and surprises that show someone was thinking of you. Helpful actions means practical help that lightens your load. Physical affection means hugs, hand-holding and closeness.
 
 Each question asks you to choose between two of them. Every language is paired with every other language three times, so each one gets the same 12 chances. Your score for a language is how often you picked it when it was on offer. Because you always have to choose, the result is a ranking of priorities rather than a measure of how much love you need overall. Some questions come at it from the other side, asking which absence would hurt more or which habit you'd miss. The care you'd miss most is often the care that matters most.
@@ -230,7 +230,7 @@ Relationship researchers have put the idea to the test, and the evidence for its
       },
       {
         q: "Is the gift love language materialistic?",
-        a: "Not usually. For most people who rank thoughtful gifts highly, price has little to do with it. What matters is the evidence that someone was thinking of them: a favorite snack picked up on the way home, a souvenir from a trip, a card with a personal note. A small, well-chosen gift often means far more than an expensive one chosen in a hurry.",
+        a: "Not usually. For most people who rank thoughtful gifts highly, what a gift cost has little to do with it. What matters is the evidence that someone was thinking of them: a favorite snack picked up on the way home, a souvenir from a trip, a card with a personal note. A small, well-chosen gift often means far more than an expensive one chosen in a hurry.",
       },
       {
         q: "How accurate is a love language quiz?",

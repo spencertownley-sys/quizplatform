@@ -11,7 +11,7 @@ export const infj: Outcome = {
 
 Lanterns are often described as quiet but intense. They may be gentle in conversation and fiercely committed to causes or people they believe in. Many prefer a small number of deep relationships, a calm environment and time to reflect before acting.
 
-INFJs often care about harmony, but not at any price. They can be surprisingly firm when their values are at stake. Their care usually shows up as listening closely, offering thoughtful advice and remembering what matters to the people around them.
+INFJs often care about harmony, but not at any cost. They can be surprisingly firm when their values are at stake. Their care usually shows up as listening closely, offering thoughtful advice and remembering what matters to the people around them.
 
 Growth for INFJs often means setting boundaries before they're exhausted, sharing their own needs as openly as they meet others', and accepting that not every plan or person will match their ideals. Like every type here, the Lantern is a set of tendencies, not a fixed identity.`,
   snapshot: [

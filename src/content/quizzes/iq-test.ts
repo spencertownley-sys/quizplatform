@@ -10,13 +10,13 @@ const quiz: QuizDefinition = {
   slug: "iq-test",
   n: 43,
   title: "IQ Test (estimated)",
-  tagline: "30 timed puzzles, an honest estimate, and a free result.",
+  tagline: "30 timed puzzles and an honest estimate, by skill.",
   category: "Brain",
   structure: "ability",
   description:
-    "Solve 30 original reasoning puzzles in 20 minutes. Get a free result by skill, with no hidden subscription. An estimate, not a clinical IQ score.",
+    "Solve 30 original reasoning puzzles in 20 minutes. Get a result by skill. An estimate, not a clinical IQ score.",
   disclaimer:
-    "This is a free reasoning test for practice and curiosity. It gives an estimate in descriptive bands, not a clinical IQ score, and it can't diagnose anything.",
+    "This is a reasoning test for practice and curiosity. It gives an estimate in descriptive bands, not a clinical IQ score, and it can't diagnose anything.",
   method: `This test has 30 original puzzles in four skills: pattern grids, number series, word analogies and spatial reasoning. They get harder as you go, and each correct answer earns its difficulty level (1 to 5 points), so hard items count more. Your band comes from the share of those points you earned, and each skill bar uses the same weighting within that skill. Unanswered items count as wrong.
 
 This is an estimate from a short online test taken at home, not an IQ score. Clinical tests such as the Wechsler scales (WAIS) are given one-to-one by a psychologist or trained examiner, take an hour or more, cover more abilities (memory, processing speed, knowledge), and compare you with a large, carefully sampled norm group. We don't have norms yet, so we show bands, not numbers. Once about 1,000 people have taken this test, we'll add an estimated range with its margin of error.
@@ -92,7 +92,7 @@ Your result can shift with sleep, stress, screen size, distractions and practice
   },
   ability: { timeLimitSec: 1200 },
   seo: {
-    intro: `This free IQ test gives you 30 original puzzles in 20 minutes: pattern grids, number series, word analogies and spatial problems that get harder as you go. When you finish, you see your result band and a breakdown by skill for free, with no sign-up wall and no hidden subscription. We're upfront about what it is: an estimate of how you reasoned today, not a clinical IQ score, so we don't print a made-up number. Once enough people have taken the test to make fair comparisons, we'll add an estimated range with its margin of error. Until then, you get honest bands and clear explanations.`,
+    intro: `This IQ test gives you 30 original puzzles in 20 minutes: pattern grids, number series, word analogies and spatial problems that get harder as you go. There's no sign-up wall. We're upfront about what it is: an estimate of how you reasoned today, not a clinical IQ score, so we don't print a made-up number. Once enough people have taken the test to make fair comparisons, we'll add an estimated range with its margin of error. Until then, you get honest bands and clear explanations.`,
     measures: `The test samples four kinds of reasoning that appear, in some form, on most intelligence tests. Pattern grids show a 3×3 set of tiles with one missing; you work out the rules for shape, number, shading and turning, then pick the tile that fits. Number series ask you to find the rule behind a sequence. Word analogies ask you to name the exact link between two words and apply it to a new pair. Spatial items ask you to mirror, turn, fold and cut shapes in your head.
 
 Items rise from easy to hard, and harder items are worth more: a level-5 puzzle counts five times as much as a level-1 puzzle. Your band reflects the share of points you earned, and each skill gets its own bar, so you can see whether you're more at home with shapes, numbers or words. The 20-minute limit adds some time pressure, as most reasoning tests do, but there's enough time to think if you keep moving.
@@ -104,15 +104,11 @@ Every one of these tests was normed: given to large, carefully sampled groups so
     faqs: [
       {
         q: "Is this a real IQ test or a fake one?",
-        a: "It's a real set of reasoning puzzles, written for this site and scored the same way for everyone. It isn't a clinical IQ test: those are given one-to-one by a psychologist and compared with a large norm group. Many free IQ tests online show an impressive number and then charge for it, sometimes through a subscription. We do the opposite: your band and skill breakdown are free, we don't invent a number, and paid reports are one-time purchases that never sign you up for anything.",
+        a: "It's a real set of reasoning puzzles, written for this site and scored the same way for everyone. It isn't a clinical IQ test: those are given one-to-one by a psychologist and compared with a large norm group. Many IQ tests online show an impressive number with little behind it. We don't invent a number: you get a band and a skill breakdown.",
       },
       {
         q: "Why don't I get an IQ number?",
         a: "A number only means something when it's compared with a large group of people who took the same test under similar conditions. We don't have that data yet, so any number we showed would be made up. Once about 1,000 people have taken this test, we'll add an estimated range with a margin of error and explain how it was calculated. Until then, you get descriptive bands based on how many points you earned.",
-      },
-      {
-        q: "Is it really free? Is there a hidden subscription?",
-        a: "Your result band and skill breakdown are free, with no account needed. If you want more, you can buy a one-time Snapshot or Deep Report with an item-by-item answer review and a practice plan. A one-time purchase never starts a subscription. All-Access is a separate product with its own button and checkout, shows the price and renewal terms up front, and can be cancelled in two clicks.",
       },
       {
         q: "How long does it take?",
@@ -124,7 +120,7 @@ Every one of these tests was normed: given to large, carefully sampled groups so
       },
       {
         q: "Can I use this result for school, a job or a diagnosis?",
-        a: "No. This test isn't validated for admissions, hiring or clinical decisions, and it can't identify a learning disability, giftedness or any condition. Those questions need a formal assessment by a licensed psychologist, who will use a standardized test, talk with you and consider your history. What this test can do is give you a free, honest snapshot of your reasoning across four skills and point you to ways to practice.",
+        a: "No. This test isn't validated for admissions, hiring or clinical decisions, and it can't identify a learning disability, giftedness or any condition. Those questions need a formal assessment by a licensed psychologist, who will use a standardized test, talk with you and consider your history. What this test can do is give you an honest snapshot of your reasoning across four skills and point you to ways to practice.",
       },
     ],
     keywords: ["iq test", "free iq test", "fake iq test"],

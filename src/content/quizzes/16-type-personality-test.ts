@@ -28,7 +28,7 @@ const quiz: QuizDefinition = {
   category: "Personality",
   structure: "typology",
   description:
-    "A free 16-type personality test with 70 original questions. Get your four-letter type, a composure modifier and honest, practical insight.",
+    "A 16-type personality test with 70 original questions. Get your four-letter type, a composure modifier and honest, practical insight.",
   disclaimer:
     "This test is for self-reflection, not a clinical, hiring or diagnostic assessment. It's an original questionnaire and isn't affiliated with any other personality test or publisher.",
   method: `You rated 70 statements on a seven-point scale from "Strongly disagree" to "Strongly agree." Sixty of them feed the four letter axes, 15 each: energy (I or E), information (S or N), decisions (T or F) and structure (J or P). About half of each axis is worded toward each letter, so agreeing with everything doesn't push you toward one result. Nine more statements measure composure, which becomes your Composed or Striving modifier. One statement only checks that you were reading and isn't scored.
@@ -58,7 +58,7 @@ This is a self-report snapshot of how you see yourself today. It describes prefe
   extraBlocks: { modifier: modifierBlocks },
   compare,
   seo: {
-    intro: `Some people leave a party buzzing, and others leave it craving a quiet evening. Some trust the facts in front of them, while others chase the pattern behind them. This free 16-type personality test sorts those everyday differences into four letters, giving you one of 16 types, plus a modifier that shows how steady you tend to feel under pressure. It takes about 12 minutes and uses 70 original questions about real situations, from packing for a trip to handling a friend's bad news. You'll get your type, a plain-language summary and ideas you can actually use.`,
+    intro: `Some people leave a party buzzing, and others leave it craving a quiet evening. Some trust the facts in front of them, while others chase the pattern behind them. This 16-type personality test sorts those everyday differences into four letters, giving you one of 16 types, plus a modifier that shows how steady you tend to feel under pressure. It takes about 12 minutes and uses 70 original questions about real situations, from packing for a trip to handling a friend's bad news. You'll get your type, a plain-language summary and ideas you can actually use.`,
     measures: `The test looks at four preferences, each on a scale between two poles. Energy asks where you recharge: alone and in quiet (I) or with people and activity (E). Information asks what you trust first: concrete facts and experience (S) or patterns and possibilities (N). Decisions asks what you weigh most: logic and consistency (T) or people and values (F). Structure asks how you like to live: planned and settled (J) or open and flexible (P).
 
 Your four letters combine into one of 16 types, each with its own name here, such as the Cartographer (INTJ) or the Bonfire (ESFP). Every letter is a preference, not a skill. An introvert can give a great speech, and a planner can enjoy a spontaneous weekend. The letters describe what feels natural and what takes more effort.
@@ -87,10 +87,6 @@ It's worth knowing the limits. Most personality researchers prefer trait models,
       {
         q: "Why did I get a type that doesn't feel like me?",
         a: "A few things can cause this. You may be close to the middle on one or more axes, so a single answer tipped the letter. You might have answered as the person you want to be, or as you act at work rather than at home. Stress can also change how you respond. Try reading the type that differs by your closest letter. Many people find the best fit by reading two or three nearby types and noticing which one feels most familiar.",
-      },
-      {
-        q: "Is the test free?",
-        a: "Yes. Taking the test and seeing your four-letter type, type name and summary are free. If you want more depth, you can choose to buy an optional report with your scores on every axis and a longer, personalized write-up covering relationships, work, stress and growth. You can also invite a partner or friend to take the test and compare your results side by side.",
       },
     ],
     keywords: ["16 personalities test", "mbti test", "personality test", "personality type test"],

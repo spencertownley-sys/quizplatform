@@ -11,11 +11,11 @@ const quiz: QuizDefinition = {
   slug: "adhd-self-screen",
   n: 97,
   title: "ADHD Self-Screen (Adult)",
-  tagline: "The WHO's 6-question adult ADHD screener. Free, 1 minute.",
+  tagline: "The WHO's 6-question adult ADHD screener. About 1 minute.",
   category: "Wellbeing (free)",
   structure: "screener",
   description:
-    "Take the six-question WHO Adult ADHD Self-Report Scale (ASRS v1.1) screener. Free, no email, with your result explained and how to get evaluated.",
+    "Take the six-question WHO Adult ADHD Self-Report Scale (ASRS v1.1) screener. No email needed, with your result explained and how to get evaluated.",
   disclaimer:
     "A screen is not a diagnosis. ADHD can only be diagnosed by a qualified clinician after a full evaluation. This screener is designed for adults 18 and over.",
   instructions: "How you have felt and conducted yourself over the past 6 months:",
@@ -106,7 +106,7 @@ const quiz: QuizDefinition = {
   ],
   seo: {
     intro:
-      "This free adult ADHD test uses the World Health Organization's ASRS v1.1 screener: the six questions researchers found best at flagging adult ADHD. It takes about a minute, needs no email, and shows your result right away with a clear explanation of what it means and how to get a full evaluation. It's a screen, not a diagnosis, and it's always free.",
+      "This adult ADHD test uses the World Health Organization's ASRS v1.1 screener: the six questions researchers found best at flagging adult ADHD. It takes about a minute, needs no email, and shows your result right away with a clear explanation of what it means and how to get a full evaluation. It's a screen, not a diagnosis.",
     measures:
       "The six questions ask how often, over the past six months, you've had trouble finishing the final details of projects, getting organized, remembering appointments, starting tasks that need a lot of thought, sitting still, or feeling driven by a motor. These map onto the two symptom groups clinicians look for in ADHD: inattention and hyperactivity-impulsivity.\n\nEach answer is on a five-point scale from \"Never\" to \"Very often\". The published scoring doesn't simply add the answers up: the first three questions count when you answer \"Sometimes\" or more, and the last three count at \"Often\" or more. Four or more counted answers means symptoms are highly consistent with adult ADHD and a full evaluation is warranted.\n\nBecause it's short, the screener is best used as a first step: a reason to have a conversation with a clinician, not a final answer.",
     origin:
@@ -125,8 +125,8 @@ const quiz: QuizDefinition = {
         a: "Screeners can miss people, especially adults who've developed strong coping strategies or whose symptoms look different. If attention or organization problems affect your life, it's still reasonable to talk to a clinician, who can also check for other causes like sleep problems, anxiety or depression.",
       },
       {
-        q: "Is it free? Do I need to give my email?",
-        a: "It's completely free, with no email and no paid upgrade. We never charge for mental health screens.",
+        q: "Do I need to give my email?",
+        a: "No. You don't need an email or an account to take it or to see your result, which is explained on the page as soon as you finish.",
       },
       {
         q: "Can teenagers take this screener?",

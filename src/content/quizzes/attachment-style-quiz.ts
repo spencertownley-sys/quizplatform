@@ -128,7 +128,7 @@ This is a self-report snapshot of how you see yourself right now. It can't obser
     },
   },
   seo: {
-    intro: `Attachment style describes the way you tend to handle closeness, distance and reassurance in your closest relationships. This free attachment style quiz asks 36 short questions about how you think, feel and act with a partner, then places you on two scales: how much you worry about the relationship, and how comfortable you are with closeness. Together they point to one of four styles: secure, anxious, avoidant or fearful-avoidant. Your headline result is free. The optional Deep Report explains your triggers, the cycle you fall into under stress, how you pair with each other style, and word-for-word ways to start hard conversations.`,
+    intro: `Attachment style describes the way you tend to handle closeness, distance and reassurance in your closest relationships. This attachment style quiz asks 36 short questions about how you think, feel and act with a partner, then places you on two scales: how much you worry about the relationship, and how comfortable you are with closeness. Together they point to one of four styles: secure, anxious, avoidant or fearful-avoidant.`,
     measures: `The quiz measures two things, each with 18 statements you rate from strongly disagree to strongly agree.
 
 Relationship worry, which researchers call attachment anxiety, is about how much attention goes to whether you're loved and whether it will last. People high on this scale tend to notice small shifts in a partner's mood, feel unsettled by slow replies or changed plans, and look for reassurance. People low on it tend to take a partner's quiet evening at face value.

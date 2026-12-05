@@ -1,19 +1,19 @@
 import type { SeoCopy } from "@/lib/engine/types";
 
 export const seo: SeoCopy = {
-  intro: `Does he like me, or is he just being nice? This free quiz asks 20 quick questions about what you've actually noticed: how he texts, whether he seeks you out, how he acts around you and around his friends, and more. Your answers lead to one of five results, from Not Showing Interest Yet to Strong Signals, with an honest explanation of what his behavior might mean. No quiz can read his mind, and this one won't pretend to. What it can do is help you see the pattern clearly, stop overthinking single moments, and work out how to find out for sure. It takes about five minutes.`,
+  intro: `Does he like me, or is he just being nice? This quiz asks 20 quick questions about what you've actually noticed: how he texts, whether he seeks you out, how he acts around you and around his friends, and more. Your answers lead to one of five results, from Not Showing Interest Yet to Strong Signals, with an honest explanation of what his behavior might mean. No quiz can read his mind, and this one won't pretend to. What it can do is help you see the pattern clearly, stop overthinking single moments, and work out how to find out for sure. It takes about five minutes.`,
   measures: `The quiz looks at four kinds of signals. Effort signals are things that take time and energy, like starting conversations, finding reasons to be near you, making plans and following through. "Different with you" signals are about contrast: whether he acts more nervous, funnier, softer or more attentive with you than with other people. Attention signals include eye contact, listening, remembering details and noticing your mood. Social signals include what his friends do around you and what you've heard from others.
 
 Each answer is scored by how strongly that behavior usually points to romantic interest, with effort counting the most. Answers that don't apply, like not texting at all, are treated as neutral rather than as bad signs. Behavior that hurts, like jokes at your expense, never counts as interest, because being treated badly isn't a sign that someone likes you.
 
-Your total places you in one of five results: Not Showing Interest Yet; Hard to Read; Friendly, Maybe More; Promising Signs; or Strong Signals. The free result tells you where you landed. The full report explains what each kind of signal means, how to make sense of mixed signals, exactly what to say if you want to find out, and how to look after yourself whatever the answer turns out to be.`,
+Your total places you in one of five results: Not Showing Interest Yet; Hard to Read; Friendly, Maybe More; Promising Signs; or Strong Signals. Your result tells you where you landed.`,
   origin: `There's no scientific test that can tell whether a particular person likes you. The behaviors in this quiz are the everyday signs people have always looked for, like seeking someone out, remembering details and acting a little flustered, gathered in one place and weighted so that effort counts more than a single look or a like.
 
 It's important to know the limits. People show interest in very different ways. Shyness, personality, culture, family rules and what's happening in someone's life can all hide real feelings or make friendliness look like more. Your answers also come through your own hopes and worries, which shape what anyone notices. So treat your result as a way to think more clearly, not as an answer. The only way to know how he feels is to ask.`,
   faqs: [
     {
       q: "Can a quiz really tell me if he likes me?",
-      a: "No quiz can know what someone else feels. This one reads the signs you've noticed and tells you how many of them commonly point to interest. That can help you see the pattern more clearly and stop overthinking single moments. But signs aren't a promise, and some people hide their feelings while others are warm with everyone. The only reliable way to know is to ask him, and the full report shows you how.",
+      a: "No quiz can know what someone else feels. This one reads the signs you've noticed and tells you how many of them commonly point to interest. That can help you see the pattern more clearly and stop overthinking single moments. But signs aren't a promise, and some people hide their feelings while others are warm with everyone. The only reliable way to know is to ask him.",
     },
     {
       q: "What are the strongest signs a guy likes you?",
@@ -29,7 +29,7 @@ It's important to know the limits. People show interest in very different ways. 
     },
     {
       q: "How do I ask him if he likes me?",
-      a: "Keep it short, private and low-pressure. You could invite him to hang out one-on-one, like \"Want to get food Friday, just us?\" Or say it directly: \"I kind of like you. No pressure, I just wanted to be honest.\" Avoid asking through friends or in front of other people. Give him time to answer, and accept whatever he says. The full report includes more example words for every situation.",
+      a: "Keep it short, private and low-pressure. You could invite him to hang out one-on-one, like \"Want to get food Friday, just us?\" Or say it directly: \"I kind of like you. No pressure, I just wanted to be honest.\" Avoid asking through friends or in front of other people. Give him time to answer, and accept whatever he says.",
     },
     {
       q: "What if he's a lot older than me?",

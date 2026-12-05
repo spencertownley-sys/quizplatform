@@ -334,15 +334,15 @@ const quiz: QuizDefinition = {
   outcomes: [wolf, lion, eagle, owl, fox, bear, deer, dolphin, turtle, butterfly, horse, octopus],
   seo: {
     intro:
-      "What animal are you? This free quiz turns that question into fifteen quick picture choices: where you'd rest, what sound you love, which superpower you'd pick and which path you'd take. Your answers point to one of twelve animal guides, from the loyal wolf and the wise owl to the clever fox and the endlessly curious octopus. Each one is a playful mirror for your personality, and you'll see your result right away, for free. It takes about three minutes, and every animal comes with its own strengths, quirks and story.",
+      "What animal are you? This quiz turns that question into fifteen quick picture choices: where you'd rest, what sound you love, which superpower you'd pick and which path you'd take. Your answers point to one of twelve animal guides, from the loyal wolf and the wise owl to the clever fox and the endlessly curious octopus. Each one is a playful mirror for your personality. It takes about three minutes, and every animal comes with its own strengths, quirks and story.",
     measures:
-      "This quiz looks for the personality themes that come through most strongly in your choices, then matches them to an animal guide. Each animal stands for a familiar trait from fables and folklore. The wolf is loyalty and belonging. The lion is courage and warmth. The eagle is vision and focus. The owl is quiet wisdom. The fox is wit and adaptability. The bear is grounded strength and rest. The deer is gentleness and intuition. The dolphin is joy and connection. The turtle is patience and the long game. The butterfly is change and creativity. The horse is freedom and adventure. The octopus is curiosity and invention.\n\nEvery answer adds points to two animals: one that fits it best and one that shares some of its spirit. Your result is the animal with the biggest share of the points it could have earned. Most people carry two or three animals strongly, so the Snapshot shows how much of all twelve came through in your answers.\n\nThe Deep Report tells your animal's story in full: what your animal guide says about you, your strengths, your shadow side, how you love and befriend, which animal guides you click or clash with, and a challenge for the year ahead with concrete steps.",
+      "This quiz looks for the personality themes that come through most strongly in your choices, then matches them to an animal guide. Each animal stands for a familiar trait from fables and folklore. The wolf is loyalty and belonging. The lion is courage and warmth. The eagle is vision and focus. The owl is quiet wisdom. The fox is wit and adaptability. The bear is grounded strength and rest. The deer is gentleness and intuition. The dolphin is joy and connection. The turtle is patience and the long game. The butterfly is change and creativity. The horse is freedom and adventure. The octopus is curiosity and invention.\n\nEvery answer adds points to two animals: one that fits it best and one that shares some of its spirit. Your result is the animal with the biggest share of the points it could have earned. Most people carry two or three animals strongly.",
     origin:
       "People have linked animals with human qualities for thousands of years, in fables, folk tales, heraldry and everyday sayings like 'wise as an owl' or 'sly as a fox'. This quiz draws on that broad, shared symbolism.\n\nThe phrase 'spirit animal' itself has a specific meaning in some Indigenous traditions, where relationships with animals can be sacred, personal and tied to community, ceremony and teachings that belong to those communities. Many Indigenous people have asked others not to use the term casually, which is why we call your result an animal guide. This quiz is a playful personality mirror, not a spiritual practice, and it doesn't represent or borrow from any Indigenous tradition. If you'd like to learn about those traditions, the best place to start is with Indigenous voices themselves.",
     faqs: [
       {
         q: "What animal am I?",
-        a: "That's what this quiz is for. Answer 15 quick picture questions about places, sounds, habits and choices, and your answers point to one of twelve animal guides: wolf, lion, eagle, owl, fox, bear, deer, dolphin, turtle, butterfly, horse or octopus. Each animal mirrors a set of personality traits, like loyalty, curiosity or calm. Your free result shows your top animal and what it says about you.",
+        a: "That's what this quiz is for. Answer 15 quick picture questions about places, sounds, habits and choices, and your answers point to one of twelve animal guides: wolf, lion, eagle, owl, fox, bear, deer, dolphin, turtle, butterfly, horse or octopus. Each animal mirrors a set of personality traits, like loyalty, curiosity or calm. Your result shows your top animal and what it says about you.",
       },
       {
         q: "Why does the quiz say 'animal guide' instead of 'spirit animal'?",
@@ -350,15 +350,11 @@ const quiz: QuizDefinition = {
       },
       {
         q: "Can I have more than one animal guide?",
-        a: "In a way, yes. Most people's answers point strongly to two or three animals, with one coming out on top. Your free result names your top match. The Snapshot shows your score for all twelve, so you can see which animals came close, and the Deep Report explains which animal guides you naturally click with and which ones challenge you to grow.",
+        a: "In a way, yes. Most people's answers point strongly to two or three animals, with one coming out on top. Your result names your top match.",
       },
       {
         q: "Is this quiz based on a real spiritual tradition?",
         a: "No. It's a playful personality quiz. The traits linked to each animal come from broad, widely shared symbolism, the kind you'd find in fables and common sayings, not from any culture's sacred teachings. It isn't a spiritual practice, a reading or a prediction. Think of it as a fun, reflective mirror for your strengths, habits and relationships.",
-      },
-      {
-        q: "What's free, and what's in the paid reports?",
-        a: "Your animal guide and its summary are free. The Snapshot adds your score for all twelve animals and your key traits. The Deep Report is a longer, personal read: your animal's story, your strengths, your shadow side, how you love and befriend, your most compatible animal guides, and a challenge for the year with concrete next steps.",
       },
       {
         q: "Can my animal guide change?",

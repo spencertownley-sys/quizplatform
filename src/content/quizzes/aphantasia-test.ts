@@ -19,7 +19,7 @@ const quiz: QuizDefinition = {
   category: "Brain",
   structure: "trait_profile",
   description:
-    "Free aphantasia test: imagine 16 scenes and rate how vivid they are to see where you fall from aphantasia to hyperphantasia. Built on the VVIQ.",
+    "Aphantasia test: imagine 16 scenes and rate how vivid they are to see where you fall from aphantasia to hyperphantasia. Built on the VVIQ.",
   disclaimer:
     "This test describes where you fall on a self-reported imagery spectrum. Aphantasia and hyperphantasia are not diagnoses, and this is not a medical assessment.",
   method: `You rated how vivid 16 imagined scenes were, from "No image at all" (1) to "Perfectly clear, as vivid as real seeing" (5). The items follow the structure of the Vividness of Visual Imagery Questionnaire (VVIQ), published by David Marks in 1973: four scenes, a familiar person, a sunrise, a familiar shop and a countryside scene, with four items each. The wording is our own.
@@ -46,12 +46,12 @@ This is a self-report spectrum, not a diagnosis. People judge words like "clear"
   },
   outcomes: [aphantasia, hypophantasia, typicalImagery, vividImagery, hyperphantasia],
   seo: {
-    intro: `Can you picture a friend's face, a sunrise or your front door in your mind's eye? Some people see a vivid image, some see a faint one, and some see nothing at all, a difference called aphantasia. This free aphantasia test asks you to imagine 16 everyday scenes and rate how clear each image is. It's built on the structure of the Vividness of Visual Imagery Questionnaire (VVIQ), the standard research measure of imagery. In about four minutes you'll see where you fall on the spectrum from aphantasia to hyperphantasia, with scores for four kinds of scenes. It's a self-report spectrum, not a diagnosis.`,
+    intro: `Can you picture a friend's face, a sunrise or your front door in your mind's eye? Some people see a vivid image, some see a faint one, and some see nothing at all, a difference called aphantasia. This aphantasia test asks you to imagine 16 everyday scenes and rate how clear each image is. It's built on the structure of the Vividness of Visual Imagery Questionnaire (VVIQ), the standard research measure of imagery. In about four minutes you'll see where you fall on the spectrum from aphantasia to hyperphantasia, with scores for four kinds of scenes. It's a self-report spectrum, not a diagnosis.`,
     measures: `The test measures the vividness of voluntary visual imagery: how clearly you can call up pictures in your mind when you try. Each item asks you to imagine part of a scene, such as the shape of a familiar face, a rainbow after a storm, the door of a shop you know, or wind making waves on a lake, and to rate the image from "No image at all" to "Perfectly clear, as vivid as real seeing." Read each item, close your eyes for a moment if that helps, and rate what you actually experienced rather than what you know the scene looks like.
 
 The 16 items are grouped into four scenes: a familiar person, a sunrise, a familiar shop and a countryside scene. Your scene scores show whether your imagery is stronger for people, changing skies, places or landscapes. Your total places you in one of five ranges: aphantasia, hypophantasia, typical imagery, vivid imagery or hyperphantasia.
 
-The free result shows your range. Paid reports add your scene-by-scene scores and a Deep Report on what your imagery means for memory and learning, how you think, creativity, and communicating with people whose minds work differently. Whatever your result, imagery differences are a normal part of human variation, and every point on the spectrum comes with its own strengths.`,
+Your result shows where you fall on that range. Whatever your result, imagery differences are a normal part of human variation, and every point on the spectrum comes with its own strengths.`,
     origin: `In 1880, Francis Galton asked people to describe their mental image of that morning's breakfast table and found striking differences. In 1973, psychologist David Marks published the Vividness of Visual Imagery Questionnaire, which became the standard way to measure imagery. The term aphantasia was coined in 2015 by neurologist Adam Zeman and colleagues, and hyperphantasia followed for the other extreme.
 
 This test follows the VVIQ's structure but uses our own wording. Like all self-report imagery measures, it depends on how you interpret words like "clear" and "vivid," which differ between people. Lab studies have found objective differences that line up with self-reports, but no questionnaire can capture exactly what you see. Aphantasia isn't a medical diagnosis, and this test is for self-reflection only.`,

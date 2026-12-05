@@ -1,7 +1,7 @@
 import type { SeoCopy } from "@/lib/engine/types";
 
 export const seo: SeoCopy = {
-  intro: `What color is your personality? This free Color Personality Test asks 30 quick questions about how you work, play, decide and handle stress, then matches you to one of four colors: Crimson, Sunflower, Ocean or Slate. Each color stands for a natural style. Crimson drives for results, Sunflower brings energy and ideas, Ocean keeps people together, and Slate thinks things through carefully. You'll see your primary color for free, with a short description of what it means. Your full results add your score for every color, your secondary color, and practical tips for working and communicating with people whose colors differ from yours. It takes about seven minutes.`,
+  intro: `What color is your personality? This Color Personality Test asks 30 quick questions about how you work, play, decide and handle stress, then matches you to one of four colors: Crimson, Sunflower, Ocean or Slate. Each color stands for a natural style. Crimson drives for results, Sunflower brings energy and ideas, Ocean keeps people together, and Slate thinks things through carefully. Your result names your primary color, with a description of what it means. Your full results add your score for every color, your secondary color, and practical tips for working and communicating with people whose colors differ from yours. It takes about seven minutes.`,
   measures: `The test is built on two simple questions about how you tend to operate. The first is pace: do you usually move boldly and quickly, or steadily and carefully? The second is focus: do you pay attention first to tasks and results, or to people and relationships? Put those together and you get four colors. Crimson is bold and task-focused. Sunflower is bold and people-focused. Ocean is steady and people-focused. Slate is steady and task-focused.
 
 Each question offers four answers, one for each color, and you pick the one that sounds most like you. Every choice adds a point to that color. Your primary color is the one you chose most often, and your secondary color is the runner-up. Many people have a clear primary color, while others are a blend of two, and close scores are worth paying attention to.
@@ -17,7 +17,7 @@ Four-style models are popular because they're easy to remember and talk about, b
     },
     {
       q: "What is a secondary color?",
-      a: "Your secondary color is the one you chose second most often. It shapes how your primary color shows up. A Crimson with a Sunflower secondary leads with charm and big ideas, while a Crimson with a Slate secondary leads with strategy and high standards. If your top two scores are very close, you're a blend, and both descriptions will probably fit. The full report covers all three possible secondary colors for your type.",
+      a: "Your secondary color is the one you chose second most often. It shapes how your primary color shows up. A Crimson with a Sunflower secondary leads with charm and big ideas, while a Crimson with a Slate secondary leads with strategy and high standards. If your top two scores are very close, you're a blend, and both descriptions will probably fit. Your result covers how your secondary color shapes your primary one.",
     },
     {
       q: "Can my color change over time?",
@@ -29,7 +29,7 @@ Four-style models are popular because they're easy to remember and talk about, b
     },
     {
       q: "Which colors get along best?",
-      a: "Any two colors can get along well. Colors that share one trait, like Crimson and Sunflower who both move fast, usually find it easy to click. Opposite colors, Crimson and Ocean or Sunflower and Slate, may clash at first but often balance each other well once they understand their differences. The full report includes communication tips for your color with each of the other three.",
+      a: "Any two colors can get along well. Colors that share one trait, like Crimson and Sunflower who both move fast, usually find it easy to click. Opposite colors, Crimson and Ocean or Sunflower and Slate, may clash at first but often balance each other well once they understand their differences. Your result includes communication tips for your color with each of the other three.",
     },
     {
       q: "Can I use this test with my team or class?",

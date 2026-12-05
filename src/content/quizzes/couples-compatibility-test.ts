@@ -245,7 +245,7 @@ The test can't see your actual beliefs, your history or how you treat each other
     },
   },
   seo: {
-    intro: `How compatible are you and your partner? This couples compatibility test looks at six areas that shape everyday life together: values and life vision, communication, affection and intimacy, money, lifestyle and how you handle conflict. You each answer 50 short statements on your own, then compare. You'll see a match score for every area, the statements where your answers differed most, and conversation prompts for each topic. Your own result is free and shows what you bring to a relationship. The optional reports go deeper into your relationship profile and what your matches and differences mean.`,
+    intro: `How compatible are you and your partner? This couples compatibility test looks at six areas that shape everyday life together: values and life vision, communication, affection and intimacy, money, lifestyle and how you handle conflict. You each answer 50 short statements on your own, then compare. You'll see a match score for every area, the statements where your answers differed most, and conversation prompts for each topic. Your own result shows what you bring to a relationship. The optional reports go deeper into your relationship profile and what your matches and differences mean.`,
     measures: `The test looks at six areas that shape day-to-day life as a couple. Each one is a scale between two healthy styles, not a good end and a bad end.
 
 - Values and life vision, from open-ended to rooted: how much you want shared goals, traditions, beliefs and long-term plans.
